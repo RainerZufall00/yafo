@@ -2,39 +2,58 @@ import CoreData
 import SwiftUI
 import YafoKit
 
-/// Umschalter oben in Einkauf und Todos: Familien und „Nur ich“.
+/// Umschalter oben in Einkauf und Todos: Familien und „Nur ich“. Mit nur einer Familie gibt es zwei
+/// Listen; dann wechselt ein Tipp direkt zwischen „Gemeinsam“ und „Nur ich“, statt erst ein Menü zu öffnen.
 struct ListScopeMenu: View {
     @Environment(AppModel.self) private var model
     let families: FetchedResults<Family>
 
     var body: some View {
         let scope = model.listScope(families: families)
-        Menu {
-            Picker("List", selection: Binding(
-                get: { scope.family?.id?.uuidString ?? "personal" },
-                set: { model.listScopeKey = $0 }
-            )) {
-                ForEach(families) { family in
-                    Label(family.listLabel(familyCount: families.count), systemImage: "person.3")
-                        .tag(family.id?.uuidString ?? "")
+        if families.count == 1, let family = families.first {
+            let other: ListScope = scope.family == nil ? .family(family) : .personal
+            Button {
+                withAnimation(.snappy) {
+                    model.listScopeKey = scope.family == nil ? family.id?.uuidString ?? "" : "personal"
                 }
-                Label("Just me", systemImage: "person").tag("personal")
+            } label: {
+                label(scope, symbol: "arrow.left.arrow.right")
             }
-        } label: {
-            HStack(spacing: 4) {
-                if scope.family == nil {
-                    Image(systemName: "lock.fill")
-                        .font(.caption.weight(.bold))
-                        .foregroundStyle(.orange)
+            .accessibilityLabel(Text("List: \(scope.title(familyCount: 1))"))
+            .accessibilityHint(Text("Switches to \(other.title(familyCount: 1))"))
+        } else {
+            Menu {
+                Picker("List", selection: Binding(
+                    get: { scope.family?.id?.uuidString ?? "personal" },
+                    set: { model.listScopeKey = $0 }
+                )) {
+                    ForEach(families) { family in
+                        Label(family.listLabel(familyCount: families.count), systemImage: "person.3")
+                            .tag(family.id?.uuidString ?? "")
+                    }
+                    Label("Just me", systemImage: "person").tag("personal")
                 }
-                Text(scope.title(familyCount: families.count))
-                    .font(.headline)
-                Image(systemName: "chevron.down")
-                    .font(.caption.weight(.bold))
+            } label: {
+                label(scope, symbol: "chevron.down")
             }
-            .foregroundStyle(.primary)
+            .accessibilityLabel(Text("List: \(scope.title(familyCount: families.count))"))
         }
-        .accessibilityLabel(Text("List: \(scope.title(familyCount: families.count))"))
+    }
+
+    private func label(_ scope: ListScope, symbol: String) -> some View {
+        HStack(spacing: 4) {
+            if scope.family == nil {
+                Image(systemName: "lock.fill")
+                    .font(.caption.weight(.bold))
+                    .foregroundStyle(.orange)
+            }
+            Text(scope.title(familyCount: families.count))
+                .font(.headline)
+                .contentTransition(.opacity)
+            Image(systemName: symbol)
+                .font(.caption.weight(.bold))
+        }
+        .foregroundStyle(.primary)
     }
 }
 

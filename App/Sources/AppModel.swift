@@ -54,6 +54,7 @@ final class AppModel {
 
     private var started = false
     private var reminderTask: Task<Void, Never>?
+    private var refreshBackgroundTask = UIBackgroundTaskIdentifier.invalid
 
     private init() {
         let arguments = ProcessInfo.processInfo.arguments
@@ -252,11 +253,16 @@ final class AppModel {
 
     /// Plant Erinnerungen neu und aktualisiert die Widgets, gebündelt: mehrere Änderungen
     /// kurz hintereinander lösen das nur einmal aus.
+    /// Läuft mit Hintergrundzeit: Wer ein Todo abhakt und die App gleich schließt (oder ein Sync im
+    /// Hintergrund etwas erledigt), bekäme sonst noch die alte Erinnerung, und das Widget zeigte es weiter.
     func refreshDerivedData() {
         reminderTask?.cancel()
+        beginRefreshBackgroundTask()
         reminderTask = Task {
             try? await Task.sleep(for: .seconds(1))
+            // Abgebrochen hat ein neuerer Auftrag, der die Hintergrundzeit übernimmt.
             guard !Task.isCancelled else { return }
+            defer { endRefreshBackgroundTask() }
             let widgetTodos = UserDefaults.standard.object(forKey: CalendarDisplay.widgetShowsTodosKey) as? Bool ?? true
             try? repository.widgetSnapshot(listKey: listScopeKey.isEmpty ? nil : listScopeKey,
                                            includeTodos: widgetTodos).write()
@@ -264,6 +270,19 @@ final class AppModel {
             let reminders = repository.plannedReminders(me: { self.me(in: $0) })
             await ReminderScheduler.replace(with: reminders)
         }
+    }
+
+    private func beginRefreshBackgroundTask() {
+        guard refreshBackgroundTask == .invalid else { return }
+        refreshBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "RefreshDerivedData") { [weak self] in
+            self?.endRefreshBackgroundTask()
+        }
+    }
+
+    private func endRefreshBackgroundTask() {
+        guard refreshBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(refreshBackgroundTask)
+        refreshBackgroundTask = .invalid
     }
 
     // MARK: - Abgeleitete Werte für die Oberfläche

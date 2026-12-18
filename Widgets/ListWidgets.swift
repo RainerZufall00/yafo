@@ -1,6 +1,7 @@
 import AppIntents
 import SwiftUI
 import UIKit
+import UserNotifications
 import WidgetKit
 import YafoKit
 
@@ -84,6 +85,12 @@ struct CompleteTodoIntent: AppIntent {
     func perform() async throws -> some IntentResult {
         if let id = UUID(uuidString: todoID) {
             try AppGroupInbox().append(.completeTodo(id))
+            // Die geplante Erinnerung gleich zurückziehen: Die App plant erst beim nächsten Öffnen neu,
+            // bis dahin käme sonst noch „Heute fällig“ für das erledigte Todo.
+            let center = UNUserNotificationCenter.current()
+            let prefix = "todo-\(id.uuidString)-"
+            let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(prefix) }
+            center.removePendingNotificationRequests(withIdentifiers: ids)
         }
         return .result()
     }

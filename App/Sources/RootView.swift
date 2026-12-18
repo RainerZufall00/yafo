@@ -27,6 +27,9 @@ struct RootView: View {
             case .swipe: swipePages
             }
         }
+        // Hier statt in der Scene: Dort gelesen, kam der Tageswechsel nicht in den Ansichten an, und
+        // die Heute-Markierung blieb auf dem Vortag stehen.
+        .environment(\.today, model.today)
         .onAppear {
             offerOnboarding()
             offerJoin()

@@ -4155,6 +4155,16 @@
         }
       }
     },
+    "Switches to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselt zu %@"
+          }
+        }
+      }
+    },
     "Switzerland": {
       "localizations": {
         "de": {
