@@ -75,7 +75,7 @@ nonisolated public enum SubscriptionFeed {
         let start: Date
     }
 
-    /// Schlüssel einer ICS-Quelle: `webcal` wird zu `https`, Host klein, Leerraum weg. So
+    /// Schlüssel einer ICS-Quelle: `webcal` und `http` werden zu `https`, Host klein, Leerraum weg. So
     /// zählt dieselbe Adresse in zwei Kalendern nur einmal.
     public static func sourceKey(forICS address: String) -> String? {
         normalizedURL(address).map { "ics:\($0.absoluteString)" }
@@ -87,7 +87,9 @@ nonisolated public enum SubscriptionFeed {
         guard var components = URLComponents(string: text),
               let scheme = components.scheme?.lowercased(), scheme == "https" || scheme == "http",
               let host = components.host, !host.isEmpty else { return nil }
-        components.scheme = scheme
+        // Unverschlüsselt lädt iOS nicht. Der Standard-Port von http gilt für https nicht.
+        if scheme == "http", components.port == 80 { components.port = nil }
+        components.scheme = "https"
         components.host = host.lowercased()
         return components.url
     }

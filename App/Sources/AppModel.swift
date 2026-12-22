@@ -21,6 +21,8 @@ final class AppModel {
     /// Familien, denen man beigetreten ist, ohne dort schon ein Profil zu haben.
     private(set) var familiesNeedingProfile: [Family] = []
     var errorMessage: String?
+    /// Abos (`sourceKey`), deren letzter Abruf scheiterte.
+    var failedSubscriptions: Set<String> = []
     /// Onboarding oder „Beitreten per Code“ fragen selbst nach dem Profil; `RootView` hält sich dann zurück.
     var joinHandledElsewhere = false
     /// Zuletzt per Einladung übernommenes Kinderprofil; der Beitritt per Code wartet darauf.

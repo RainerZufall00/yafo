@@ -16,7 +16,11 @@ extension AppModel {
             if !force, let last = repository.lastFetch(of: source.sourceKey), now.timeIntervalSince(last) < interval {
                 continue
             }
-            guard let entries = await Self.load(source, now: now) else { continue }
+            guard let entries = await Self.load(source, now: now) else {
+                failedSubscriptions.insert(source.sourceKey)
+                continue
+            }
+            failedSubscriptions.remove(source.sourceKey)
             repository.replaceCache(of: source.sourceKey, with: entries, fetchedAt: now)
         }
         save()

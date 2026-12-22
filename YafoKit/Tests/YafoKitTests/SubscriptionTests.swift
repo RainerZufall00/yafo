@@ -61,6 +61,11 @@ import Testing
                 == "ics:https://example.com/cal.ics")
         #expect(SubscriptionFeed.sourceKey(forICS: "https://example.com/cal.ics")
                 == SubscriptionFeed.sourceKey(forICS: "webcal://example.com/cal.ics"))
+        // iOS lädt nichts unverschlüsselt; fast jeder Anbieter kann auch https.
+        #expect(SubscriptionFeed.normalizedURL("HTTP://example.com/cal.ics")?.absoluteString == "https://example.com/cal.ics")
+        #expect(SubscriptionFeed.normalizedURL("http://example.com:80/cal.ics")?.absoluteString
+                == "https://example.com/cal.ics")
+        #expect(SubscriptionFeed.normalizedURL("https://example.com:8443/cal.ics")?.port == 8443)
         #expect(SubscriptionFeed.normalizedURL("ftp://example.com") == nil)
         #expect(SubscriptionFeed.normalizedURL("not a url") == nil)
     }

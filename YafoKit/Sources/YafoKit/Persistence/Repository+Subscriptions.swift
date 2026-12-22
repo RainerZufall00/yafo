@@ -109,7 +109,8 @@ extension Repository {
             guard let key = subscription.sourceKey, let kind = subscription.kind, kind != .publicHolidays,
                   subscription.calendar != nil, seen.insert(key).inserted else { return nil }
             return SubscriptionSource(sourceKey: key, kind: kind,
-                                      url: subscription.url.flatMap(URL.init(string:)), region: subscription.region)
+                                      url: subscription.url.flatMap(SubscriptionFeed.normalizedURL),
+                                      region: subscription.region)
         }
     }
 

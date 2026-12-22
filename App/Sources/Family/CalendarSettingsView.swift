@@ -101,6 +101,11 @@ struct CalendarSettingsView: View {
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                             .truncationMode(.middle)
+                        if let key = subscription.sourceKey, model.failedSubscriptions.contains(key) {
+                            Text("Couldn't be loaded. Check the address and your connection.")
+                                .font(.caption)
+                                .foregroundStyle(.red)
+                        }
                     }
                     .deleteDisabled(!canEditSubscriptions)
                 }

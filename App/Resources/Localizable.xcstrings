@@ -1259,6 +1259,16 @@
         }
       }
     },
+    "Couldn't be loaded. Check the address and your connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konnte nicht geladen werden. Prüfe die Adresse und deine Verbindung."
+          }
+        }
+      }
+    },
     "Couldn't Read Backup": {
       "localizations": {
         "de": {
