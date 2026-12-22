@@ -242,6 +242,7 @@ final class AppModel {
         save()
         refreshAfterSync()
         UserDefaults.standard.set(false, forKey: OnboardingView.doneKey)
+        lastAutoBackup = nil
         Task.detached { Self.deleteAutoBackups() }
     }
 
