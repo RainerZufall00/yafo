@@ -73,10 +73,7 @@ struct InviteCodeContent: View {
 
             members
         }
-        .task(id: child?.objectID) {
-            code = nil
-            await load(fresh: false)
-        }
+        .task { await load(fresh: false) }
     }
 
     /// Wer schon dabei ist; neue Mitglieder tauchen auf, sobald sie ihr Profil angelegt haben.
@@ -94,10 +91,7 @@ struct InviteCodeContent: View {
         failure = nil
         defer { loading = false }
         do {
-            let target = child
-            let url = try await model.sharing.inviteCode(for: family, child: target, fresh: fresh)
-            // Inzwischen wurde eine andere Person gewählt: deren Code lädt gerade selbst.
-            if target == child { code = url }
+            code = try await model.sharing.inviteCode(for: family, child: child, fresh: fresh)
         } catch {
             failure = model.sharing.isAvailable
                 ? error.localizedDescription
@@ -142,7 +136,9 @@ struct InviteCodeView: View {
                     case .child:
                         childChooser
                         if let child {
+                            // Eigene Ansicht je Kind: Ein Code, der noch lädt, landet nie beim nächsten.
                             InviteCodeContent(family: family, child: child)
+                                .id(child.objectID)
                         }
                     }
                 }
