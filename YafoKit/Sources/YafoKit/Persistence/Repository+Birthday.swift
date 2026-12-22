@@ -20,6 +20,7 @@ extension Repository {
         if persistence.store(of: calendar) != persistence.store(of: event) {
             target = createBirthday(name: name, day: day, birthYear: birthYear, in: calendar,
                                     notes: notes, createdBy: event.createdBy)
+            copyDetails(of: event, to: target)
             delete(event)
         } else {
             target = event

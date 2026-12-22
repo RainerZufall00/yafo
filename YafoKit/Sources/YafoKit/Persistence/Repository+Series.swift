@@ -201,17 +201,9 @@ extension Repository {
             target.kindRaw = event.kindRaw
             target.birthYear = event.birthYear
             target.defaultAlertOffset = event.defaultAlertOffset
-            for exception in event.exceptions ?? [] {
-                let copy = insert(EventException.self, near: target)
-                copy.originalDate = exception.originalDate
-                copy.isCancelled = exception.isCancelled
-                copy.title = exception.title
-                copy.start = exception.start
-                copy.end = exception.end
-                copy.location = exception.location
-                copy.notes = exception.notes
-                copy.event = target
-            }
+            target.timeZone = event.timeZone
+            for exception in event.exceptions ?? [] { copy(exception, to: target) }
+            copyDetails(of: event, to: target)
             context.delete(event)
         }
         apply(draft, to: target)
@@ -221,6 +213,37 @@ extension Repository {
             }
         }
         return target
+    }
+
+    private func copy(_ exception: EventException, to target: Event) {
+        let copy = insert(EventException.self, near: target)
+        copy.originalDate = exception.originalDate
+        copy.isCancelled = exception.isCancelled
+        copy.title = exception.title
+        copy.start = exception.start
+        copy.end = exception.end
+        copy.location = exception.location
+        copy.notes = exception.notes
+        copy.event = target
+    }
+
+    /// Kommentare und Import-Kennung mitnehmen, wenn ein Termin in einem anderen Store neu angelegt wird.
+    /// Wer dort kein Profil hat, steht mit Namen im Text: Beziehungen über Stores hinweg sind nicht erlaubt.
+    func copyDetails(of event: Event, to target: Event) {
+        target.importUID = event.importUID
+        for comment in event.comments ?? [] {
+            let copy = insert(Comment.self, near: target)
+            copy.createdAt = comment.createdAt
+            copy.editedAt = comment.editedAt
+            copy.text = comment.text
+            copy.author = target.calendar?.family?.members?.first {
+                $0.cloudKitUserID != nil && $0.cloudKitUserID == comment.author?.cloudKitUserID && $0.leftAt == nil
+            }
+            if copy.author == nil, let name = comment.author?.displayName, !name.isEmpty {
+                copy.text = "\(name): \(comment.text ?? "")"
+            }
+            copy.event = target
+        }
     }
 
     private func splitSeries(_ event: Event, at originalStart: Date, with draft: EventDraft) -> Event {
@@ -254,10 +277,11 @@ extension Repository {
 
         let sameStore = persistence.store(of: following) == persistence.store(of: event)
         for exception in event.exceptions ?? [] where (exception.originalDate ?? .distantPast) >= originalStart {
+            exception.originalDate = exception.originalDate.map { shift($0) }
             if sameStore {
                 exception.event = following
-                exception.originalDate = exception.originalDate.map { shift($0) }
             } else {
+                copy(exception, to: following)
                 context.delete(exception)
             }
         }

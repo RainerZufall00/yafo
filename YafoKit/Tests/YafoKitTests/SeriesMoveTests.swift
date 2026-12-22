@@ -132,4 +132,78 @@ import Testing
                                            calendar: calendar, recurrenceRule: "FREQ=WEEKLY;BYDAY=MO,WE;COUNT=2"))
         #expect(other.recurrenceRule == "FREQ=WEEKLY;BYDAY=TU,TH;COUNT=2")
     }
+
+    // MARK: In einen Kalender aus einem anderen Store, z. B. einer Familie, der man beigetreten ist
+
+    func sharedCalendar() -> (EventCalendar, Family) {
+        let family = repository.insert(Family.self, into: persistence.sharedStore)
+        let shared = repository.insert(EventCalendar.self, into: persistence.sharedStore)
+        shared.kindRaw = CalendarKind.shared.rawValue
+        shared.family = family
+        return (shared, family)
+    }
+
+    func member(_ name: String, _ userID: String?, in family: Family?) -> Member {
+        let member = family.map { repository.insert(Member.self, near: $0) }
+            ?? repository.insert(Member.self, into: persistence.privateStore)
+        member.displayName = name
+        member.cloudKitUserID = userID
+        member.family = family
+        return member
+    }
+
+    func comment(_ text: String, by author: Member?, on event: Event, minute: Int) {
+        let comment = repository.insert(Comment.self, near: event)
+        comment.text = text
+        comment.author = author
+        comment.createdAt = nov(1).addingTimeInterval(Double(minute) * 60)
+        comment.event = event
+    }
+
+    @Test func changingTheStoreKeepsCommentsAndImportID() {
+        let (shared, family) = sharedCalendar()
+        let me = member("Anna", "anna", in: family)
+        let event = series("FREQ=WEEKLY;BYDAY=MO")
+        event.importUID = "abc"
+        event.timeZone = "America/New_York"
+        comment("Schläger mitbringen", by: member("Anna", "anna", in: nil), on: event, minute: 1)
+        comment("Bin dabei", by: member("Oma", nil, in: nil), on: event, minute: 2)
+        comment("Ohne Absender", by: nil, on: event, minute: 3)
+
+        let moved = repository.update(event, with: EventDraft(title: "Training", start: nov(2), end: nov(2, 18),
+                                                              isAllDay: false, calendar: shared,
+                                                              recurrenceRule: event.recurrenceRule))
+        #expect(moved != event)
+        #expect(moved.importUID == "abc")
+        #expect(moved.timeZone == "America/New_York")
+        let comments = (moved.comments ?? []).sorted { $0.createdAt! < $1.createdAt! }
+        // Omas Profil gibt es in der Familie nicht, ihr Name steht dann im Text.
+        #expect(comments.map(\.text) == ["Schläger mitbringen", "Oma: Bin dabei", "Ohne Absender"])
+        #expect(comments.map(\.author) == [me, nil, nil])
+        #expect(comments.first?.createdAt == nov(1).addingTimeInterval(60))
+    }
+
+    @Test func movingABirthdayToAnotherStoreKeepsComments() {
+        let (shared, _) = sharedCalendar()
+        let birthday = repository.createBirthday(name: "Oma", day: nov(5, 0), birthYear: 1950, in: calendar, createdBy: nil)
+        birthday.importUID = "contact:1"
+        comment("Blumen!", by: nil, on: birthday, minute: 1)
+        let moved = repository.updateBirthday(birthday, name: "Oma", day: nov(5, 0), birthYear: 1950, calendar: shared,
+                                              notes: nil)
+        #expect(moved.importUID == "contact:1")
+        #expect(moved.comments?.first?.text == "Blumen!")
+    }
+
+    @Test func splittingIntoAnotherStoreKeepsExceptions() {
+        let (shared, _) = sharedCalendar()
+        let event = series("FREQ=WEEKLY;BYDAY=MO")
+        repository.delete(event, occurrence: nov(16), scope: .thisOccurrence)
+        repository.move(event, occurrence: nov(23), toDay: nov(26), scope: .thisOccurrence)
+        repository.update(event, occurrence: nov(9),
+                          with: EventDraft(title: "Training", start: nov(10), end: nov(10, 18), isAllDay: false,
+                                           calendar: shared, recurrenceRule: event.recurrenceRule),
+                          scope: .thisAndFollowing)
+        #expect(days() == [2, 10, 26, 31])
+        #expect(event.exceptions?.isEmpty == true)
+    }
 }
