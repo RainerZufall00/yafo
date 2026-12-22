@@ -230,8 +230,8 @@ final class AppModel {
         refreshAfterSync()
     }
 
-    /// Alle eigenen Daten löschen, auch in iCloud; Familien anderer Owner bleiben. Danach beginnt die
-    /// App wieder mit dem Onboarding, statt leer dazustehen.
+    /// Alle eigenen Daten löschen, auch in iCloud und samt automatischer Backups; Familien anderer Owner
+    /// bleiben. Danach beginnt die App wieder mit dem Onboarding, statt leer dazustehen.
     func deleteAllOwnData() {
         listScopeKey = ""
         repository.deleteAllOwnData()
@@ -240,6 +240,7 @@ final class AppModel {
         save()
         refreshAfterSync()
         UserDefaults.standard.set(false, forKey: OnboardingView.doneKey)
+        Task.detached { Self.deleteAutoBackups() }
     }
 
     func save() {

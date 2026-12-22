@@ -4901,12 +4901,12 @@
         }
       }
     },
-    "Your calendar, lists, settings and the families you own are deleted everywhere. This cannot be undone.": {
+    "Your calendar, lists, settings, automatic backups and the families you own are deleted everywhere. This cannot be undone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein Kalender, deine Listen, Einstellungen und die Familien, deren Owner du bist, werden überall gelöscht. Das lässt sich nicht rückgängig machen."
+            "value": "Dein Kalender, deine Listen, Einstellungen, die automatischen Backups und die Familien, deren Owner du bist, werden überall gelöscht. Das lässt sich nicht rückgängig machen."
           }
         }
       }

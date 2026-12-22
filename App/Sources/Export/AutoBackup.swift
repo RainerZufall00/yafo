@@ -120,6 +120,13 @@ extension AppModel {
         }
     }
 
+    /// Für „Alles löschen“: alle automatischen Backups, auch in den früheren Ordnern.
+    nonisolated static func deleteAutoBackups() {
+        for folder in [backupFolder()] + formerFolders() {
+            autoBackups(in: folder).forEach(coordinatedDelete)
+        }
+    }
+
     /// Zieht Backups aus den früheren Ordnern in den unsichtbaren um und löscht die leeren Ordner.
     /// Danach bleiben wie gewohnt nur die neuesten fünf.
     nonisolated private static func moveVisibleBackups() {

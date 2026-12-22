@@ -115,7 +115,7 @@ struct DangerZoneView: View {
         case .delete:
             "All members lose the family's calendars, events, shopping list and to-dos. This cannot be undone."
         case .deleteAll:
-            "Your calendar, lists, settings and the families you own are deleted everywhere. This cannot be undone."
+            "Your calendar, lists, settings, automatic backups and the families you own are deleted everywhere. This cannot be undone."
         }
     }
 
