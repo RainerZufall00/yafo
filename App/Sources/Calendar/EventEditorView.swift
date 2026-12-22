@@ -12,6 +12,7 @@ struct EventEditorView: View {
     /// Ursprünglicher Beginn des bearbeiteten Vorkommens einer Serie.
     private let originalStart: Date?
     private let initialRule: String?
+    private let initialRepeat: RepeatSettings
     private let initialCalendar: EventCalendar?
     private let initialParticipants: Set<Member>
     private let initialAllDay: Bool
@@ -74,7 +75,8 @@ struct EventEditorView: View {
         _participants = State(initialValue: initialParticipants)
         _kind = State(initialValue: event?.kind ?? kind)
         _birthYearKnown = State(initialValue: event.map { $0.birthYear > 0 } ?? true)
-        _repeatSettings = State(initialValue: RepeatSettings(rule: event?.recurrenceRule, start: event?.start ?? start))
+        initialRepeat = RepeatSettings(rule: event?.recurrenceRule, start: event?.start ?? start)
+        _repeatSettings = State(initialValue: initialRepeat)
     }
 
     private var familyMembers: [Member] {
@@ -88,7 +90,11 @@ struct EventEditorView: View {
     /// Bezug für den Standard-Wochentag der Regel: der Serienbeginn, bei neuen Terminen der Beginn.
     private var ruleStart: Date { event?.start ?? start }
 
-    private var ruleString: String? { repeatSettings.ruleString(start: ruleStart) }
+    /// Unverändert bleibt die gespeicherte Regel, wie sie ist; neu geschrieben sähe sie oft anders aus.
+    private var ruleString: String? {
+        if event != nil, repeatSettings == initialRepeat { return initialRule }
+        return repeatSettings.ruleString(start: ruleStart)
+    }
 
     private var isEditingSeries: Bool { kind == .event && event?.isRecurring == true && originalStart != nil }
 

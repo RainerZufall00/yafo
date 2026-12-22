@@ -20,12 +20,15 @@ struct RepeatSettings: Equatable {
     var endDate: Date
     var count = 10
     private var customRule: RecurrenceRule?
+    /// Die Regel, mit der die Auswahl begann.
+    private var original: RecurrenceRule?
 
     init(rule string: String?, start: Date) {
         let calendar = Calendar.current
         endDate = calendar.date(byAdding: .month, value: 3, to: start) ?? start
         weekdays = [calendar.component(.weekday, from: start)]
         guard let rule = string.flatMap(RecurrenceRule.init(rrule:)) else { return }
+        original = rule
 
         if let count = rule.count {
             end = .afterCount
@@ -66,6 +69,7 @@ struct RepeatSettings: Equatable {
             if weekdays != [startWeekday], !weekdays.isEmpty {
                 rule.byDay = weekdays.sorted().map { RecurrenceRule.Weekday($0) }
             }
+            if let original, original.frequency == .weekly { rule.weekStart = original.weekStart }
         case .monthly: rule = RecurrenceRule(frequency: .monthly)
         case .yearly: rule = RecurrenceRule(frequency: .yearly)
         case .custom:
@@ -77,10 +81,14 @@ struct RepeatSettings: Equatable {
         switch end {
         case .never: break
         case .afterCount: rule.count = max(count, 1)
+        case .onDate where endDate == original?.until:
+            // Nicht angefasst: Nach „diesen und alle folgenden löschen“ endet die Serie mitten am Tag.
+            rule.until = endDate
         case .onDate:
             // Der ganze letzte Tag zählt noch mit.
             let calendar = Calendar.current
-            rule.until = calendar.date(byAdding: .second, value: 86_399, to: calendar.startOfDay(for: endDate))
+            rule.until = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: endDate))?
+                .addingTimeInterval(-1)
         }
         return rule.rruleString
     }
