@@ -83,6 +83,6 @@ extension Repository {
 
     /// Nur Regeln, die yafo auch berechnen kann; sonst wird der Termin einmalig übernommen.
     static func supportedRule(_ rule: String) -> String? {
-        RecurrenceRule(rrule: rule) != nil ? rule : nil
+        RecurrenceRule(rrule: rule)?.isComputable == true ? rule : nil
     }
 }

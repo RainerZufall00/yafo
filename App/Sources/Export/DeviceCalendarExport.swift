@@ -124,11 +124,14 @@ final class DeviceCalendarExport {
         } else {
             nil
         }
+        let positions = rule.setPositions
         return EKRecurrenceRule(recurrenceWith: frequency, interval: max(rule.interval, 1),
                                 daysOfTheWeek: days.isEmpty ? nil : days,
                                 daysOfTheMonth: rule.byMonthDay.isEmpty ? nil : rule.byMonthDay.map { $0 as NSNumber },
                                 monthsOfTheYear: rule.byMonth.isEmpty ? nil : rule.byMonth.map { $0 as NSNumber },
-                                weeksOfTheYear: nil, daysOfTheYear: nil, setPositions: nil, end: end)
+                                weeksOfTheYear: nil, daysOfTheYear: nil,
+                                setPositions: positions.isEmpty ? nil : positions.map { $0 as NSNumber },
+                                end: end)
     }
 
     // MARK: Vorhandene Kopien

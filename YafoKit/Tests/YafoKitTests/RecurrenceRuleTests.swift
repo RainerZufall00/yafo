@@ -118,6 +118,24 @@ import Testing
         #expect(result.map { calendar.component(.hour, from: $0) } == [9, 9, 9])
     }
 
+    @Test func setPositionsPickFromThePeriod() {
+        // Letzter Arbeitstag im Monat, so schreibt es Outlook.
+        #expect(days("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1", from: date(2026, 10, 30), until: date(2027, 2, 1))
+                == ["2026-10-30", "2026-11-30", "2026-12-31", "2027-01-29"])
+        // Zweiter Dienstag; der im November liegt vor dem Beginn und zählt trotzdem als zweiter.
+        #expect(days("FREQ=MONTHLY;BYDAY=TU;BYSETPOS=2;COUNT=2", from: date(2026, 11, 12), until: date(2027, 6, 1))
+                == ["2026-12-08", "2027-01-12"])
+        #expect(days("FREQ=YEARLY;BYMONTH=11;BYDAY=TH;BYSETPOS=1,-1", from: date(2026, 11, 1), until: date(2027, 1, 1))
+                == ["2026-11-05", "2026-11-26"])
+    }
+
+    @Test func importKeepsOnlyRulesItCanCompute() {
+        #expect(Repository.supportedRule("FREQ=MONTHLY;BYDAY=FR;BYSETPOS=-1") != nil)
+        #expect(Repository.supportedRule("FREQ=DAILY;BYHOUR=9") != nil)
+        #expect(Repository.supportedRule("FREQ=YEARLY;BYWEEKNO=20;BYDAY=MO") == nil)
+        #expect(Repository.supportedRule("FREQ=YEARLY;BYYEARDAY=100") == nil)
+    }
+
     @Test func dailyFilteredByWeekdays() {
         #expect(days("FREQ=DAILY;BYDAY=SA,SU", from: date(2026, 11, 2), until: date(2026, 11, 16))
                 == ["2026-11-07", "2026-11-08", "2026-11-14", "2026-11-15"])

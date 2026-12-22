@@ -1,7 +1,7 @@
 import Foundation
 
 /// Wiederholungsregel nach RFC 5545 (RRULE). Unterstützt FREQ, INTERVAL, COUNT, UNTIL, BYDAY
-/// (auch mit Ordinalzahl wie `2MO` oder `-1FR`), BYMONTHDAY, BYMONTH und WKST.
+/// (auch mit Ordinalzahl wie `2MO` oder `-1FR`), BYMONTHDAY, BYMONTH, BYSETPOS und WKST.
 /// Unbekannte Teile (z. B. aus einem Import) bleiben beim Speichern erhalten, werden aber
 /// beim Berechnen ignoriert.
 nonisolated public struct RecurrenceRule: Equatable, Sendable {
@@ -33,8 +33,21 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
     public var byMonthDay: [Int]
     public var byMonth: [Int]
     public var weekStart: Int
-    /// Nicht unterstützte Teile, z. B. `BYSETPOS=-1`, unverändert für die Rückgabe.
+    /// Übrige Teile, unverändert für die Rückgabe. Davon zählt nur `BYSETPOS`, siehe `setPositions`.
     public var otherParts: [String]
+
+    /// BYSETPOS: welche Tage einer Periode gelten (1 = erster, -1 = letzter); leer heißt alle.
+    public var setPositions: [Int] {
+        values(of: "BYSETPOS").compactMap(Int.init).filter { $0 != 0 }
+    }
+
+    /// Kalenderwochen und Tage des Jahres kann yafo nicht berechnen.
+    var isComputable: Bool { values(of: "BYWEEKNO").isEmpty && values(of: "BYYEARDAY").isEmpty }
+
+    private func values(of key: String) -> [String] {
+        otherParts.first { $0.uppercased().hasPrefix(key + "=") }
+            .map { $0.dropFirst(key.count + 1).split(separator: ",").map(String.init) } ?? []
+    }
 
     public init(frequency: Frequency, interval: Int = 1, count: Int? = nil, until: Date? = nil,
                 byDay: [Weekday] = [], byMonthDay: [Int] = [], byMonth: [Int] = [], weekStart: Int = 2) {
@@ -173,12 +186,13 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
         var produced = 0
         let time = calendar.dateComponents([.hour, .minute, .second], from: seriesStart)
         let firstDay = calendar.startOfDay(for: seriesStart)
+        let positions = setPositions
 
         for period in 0..<100_000 {
             guard let (periodStart, days) = candidateDays(period: period * interval, firstDay: firstDay,
                                                           calendar: calendar) else { break }
             if periodStart >= to { break }
-            for day in days.sorted() {
+            for day in Self.pick(positions, from: days.sorted()) {
                 guard let start = calendar.date(bySettingHour: time.hour ?? 0, minute: time.minute ?? 0,
                                                 second: time.second ?? 0, of: day),
                       start >= seriesStart else { continue }
@@ -190,6 +204,12 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
             }
         }
         return result
+    }
+
+    private static func pick(_ positions: [Int], from days: [Date]) -> [Date] {
+        guard !positions.isEmpty else { return days }
+        let wanted = Set(positions.map { $0 > 0 ? $0 - 1 : days.count + $0 })
+        return days.indices.filter(wanted.contains).map { days[$0] }
     }
 
     /// Anfang der Periode und die Tage (0 Uhr), die darin vorkommen.

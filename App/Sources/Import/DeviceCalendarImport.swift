@@ -107,6 +107,9 @@ final class DeviceCalendarImport {
         if let months = rule.monthsOfTheYear, !months.isEmpty {
             parts.append("BYMONTH=" + months.map { "\($0)" }.joined(separator: ","))
         }
+        if let positions = rule.setPositions, !positions.isEmpty {
+            parts.append("BYSETPOS=" + positions.map { "\($0)" }.joined(separator: ","))
+        }
         if let end = rule.recurrenceEnd {
             if end.occurrenceCount > 0 {
                 parts.append("COUNT=\(end.occurrenceCount)")
