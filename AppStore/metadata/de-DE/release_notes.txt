@@ -1,6 +1,8 @@
-- Neu: Mit einer Familie wechselt ein Tipp oben in Todos und Einkauf direkt zwischen „Gemeinsam“ und „Nur ich“.
-- Behoben: Ein abgehaktes oder gelöschtes Todo konnte sich am Fälligkeitstag trotzdem melden.
-- Behoben: Nach Mitternacht blieb die Heute-Markierung im Kalender auf dem Vortag stehen.
-- Neu: Die wöchentlichen Backups liegen jetzt unsichtbar in iCloud statt im yafo-Ordner von iCloud Drive. Beim Wiederherstellen stehen sie direkt zur Auswahl und lassen sich von dort auch als Datei teilen.
-- Behoben: Erinnerungen konnten „Morgen“ statt „Heute“ anzeigen, wenn sie am Vortag eingeplant wurden.
-- Neu: Unten im Termin steht unauffällig, wer ihn zuletzt geändert hat und wann.
+- Behoben: „Alle“ und „Künftige verschieben“ wirken jetzt auch bei Serien mit festem Wochentag. Abgesagte Termine bleiben abgesagt.
+- Behoben: Kommentare ziehen mit um, wenn ein Termin in einen anderen Kalender wechselt.
+- Behoben: Ganztägige Serien stehen auch bei der Zeitumstellung nur an einem Tag.
+- Behoben: Der QR-Code beim Einladen gehört immer zum gewählten Kind.
+- Behoben: Das Widget zeigt nach Mitternacht richtig „Heute“ und „Morgen“.
+- Behoben: Beim Einkaufen bleiben Angaben wie „1,5 %“ und „1,5 kg“ zusammen.
+- Verbessert: Lädt ein Kalenderabo nicht, steht das in den Kalendereinstellungen. Fehlerhafte Kalender bringen die App nicht mehr zum Absturz.
+- Geändert: „Alles löschen“ löscht auch die automatischen Backups.

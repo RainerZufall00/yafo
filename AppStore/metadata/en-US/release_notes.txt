@@ -1,6 +1,8 @@
-- New: with one family, a tap at the top of To-dos and Shopping switches directly between "Shared" and "Just me".
-- Fixed: a to-do that was checked off or deleted could still send a reminder on its due day.
-- Fixed: after midnight, the calendar kept highlighting the previous day as today.
-- New: weekly backups are now stored invisibly in iCloud instead of the yafo folder in iCloud Drive. When you restore, they are listed right there and can also be shared as a file.
-- Fixed: reminders could say "Tomorrow" instead of "Today" when they were scheduled the day before.
-- New: at the bottom of an event you can now see who changed it last and when.
+- Fixed: moving all or future events now also works for series with fixed weekdays. Cancelled events stay cancelled.
+- Fixed: comments move along when an event changes to another calendar.
+- Fixed: all-day series appear on one day only, even when the clocks change.
+- Fixed: the QR code for an invitation always belongs to the selected child.
+- Fixed: after midnight, the widget shows "Today" and "Tomorrow" correctly.
+- Fixed: in Shopping, amounts such as "1.5 %" and "1.5 kg" stay together.
+- Improved: if a calendar subscription fails to load, the calendar settings say so. Faulty calendars no longer crash the app.
+- Changed: "Delete Everything" also deletes the automatic backups.
