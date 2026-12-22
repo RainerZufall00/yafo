@@ -113,7 +113,7 @@ struct UpcomingView: View {
                 ForEach(groups(items), id: \.day) { group in
                     Text(dayTitle(group.day))
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(Calendar.current.isDateInToday(group.day) ? Color.accentColor : .secondary)
+                        .foregroundStyle(isToday(group.day, for: entry.date) ? Color.accentColor : .secondary)
                     ForEach(group.items) { item in
                         if family == .systemSmall {
                             CompactCard(item: item, today: entry.date)
@@ -145,9 +145,9 @@ struct UpcomingView: View {
     }
 
     private func dayTitle(_ day: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(day) { return String(localized: "Today") }
-        if calendar.isDateInTomorrow(day) { return String(localized: "Tomorrow") }
+        // Der Eintrag für Mitternacht entsteht schon am Vortag: „heute“ ist sein Datum, nicht jetzt.
+        if isToday(day, for: entry.date) { return String(localized: "Today") }
+        if isTomorrow(day, for: entry.date) { return String(localized: "Tomorrow") }
         return family == .systemSmall
             ? day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
             : day.formatted(.dateTime.weekday(.wide).day().month(.wide))
@@ -315,14 +315,22 @@ struct NextEventView: View {
     }
 
     private func dayText(_ date: Date) -> String {
-        let calendar = Calendar.current
-        if calendar.isDateInToday(date) || date < entry.date { return String(localized: "Today") }
-        if calendar.isDateInTomorrow(date) { return String(localized: "Tomorrow") }
+        if isToday(date, for: entry.date) || date < entry.date { return String(localized: "Today") }
+        if isTomorrow(date, for: entry.date) { return String(localized: "Tomorrow") }
         return date.formatted(.dateTime.weekday(.abbreviated))
     }
 }
 
 // MARK: - Hilfen
+
+private func isToday(_ day: Date, for entryDate: Date) -> Bool {
+    Calendar.current.isDate(day, inSameDayAs: entryDate)
+}
+
+private func isTomorrow(_ day: Date, for entryDate: Date) -> Bool {
+    let calendar = Calendar.current
+    return calendar.date(byAdding: .day, value: 1, to: entryDate).map { calendar.isDate(day, inSameDayAs: $0) } ?? false
+}
 
 extension WidgetSnapshot.Item {
     var timeText: String {
