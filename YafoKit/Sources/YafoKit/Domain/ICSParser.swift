@@ -135,6 +135,8 @@ nonisolated public enum ICSParser {
             end = start.isAllDay ? calendar.date(byAdding: .day, value: 1, to: start.date)! : start.date
         }
         if end < start.date { end = start.date }
+        // Manche Kalender schreiben „ohne Ende“ als Jahr 9999; so viele Tage kann niemand anzeigen.
+        end = min(end, calendar.date(byAdding: .year, value: 100, to: start.date) ?? end)
 
         let excluded = properties.filter { $0.name == "EXDATE" }.flatMap { property in
             property.value.split(separator: ",").compactMap { value -> Date? in
@@ -221,7 +223,7 @@ nonisolated public enum ICSParser {
         return TimeZone(identifier: tzid.split(separator: "/").suffix(2).joined(separator: "/"))
     }
 
-    /// `P1D`, `PT1H30M`, `P2W`, `-PT15M` (Vorzeichen wird ignoriert).
+    /// `P1D`, `PT1H30M`, `P2W`, `-PT15M` (Vorzeichen wird ignoriert). `nil` bei unsinnig großen Zahlen.
     static func parseDuration(_ value: String) -> DateComponents? {
         var components = DateComponents()
         var number = ""
@@ -232,7 +234,7 @@ nonisolated public enum ICSParser {
             case "T": inTime = true
             case "0"..."9": number.append(character)
             default:
-                guard let amount = Int(number) else { return nil }
+                guard let amount = Int(number), amount <= 1_000_000_000 else { return nil }
                 switch (character, inTime) {
                 case ("W", _): components.day = (components.day ?? 0) + amount * 7
                 case ("D", _): components.day = (components.day ?? 0) + amount

@@ -115,6 +115,46 @@ import Testing
     }
 }
 
+/// Defekte oder böswillige Kalender: yafo lädt Abos bei jedem Start, ein Absturz käme immer wieder.
+@Suite struct ICSLimitTests {
+    let huge = "9223372036854775807"
+
+    func event(_ lines: String) throws -> ICSEvent {
+        let text = "BEGIN:VCALENDAR\nBEGIN:VEVENT\nUID:x\nSUMMARY:X\n\(lines)\nEND:VEVENT\nEND:VCALENDAR"
+        return try #require(ICSParser.parse(text).first)
+    }
+
+    @Test func hugeNumbersInRulesDoNotCrash() {
+        #expect(RecurrenceRule(rrule: "FREQ=WEEKLY;INTERVAL=\(huge)") == nil)
+        #expect(RecurrenceRule(rrule: "FREQ=MONTHLY;BYMONTHDAY=-9223372036854775808,5")?.byMonthDay == [5])
+        let picky = RecurrenceRule(rrule: "FREQ=MONTHLY;COUNT=\(huge);BYDAY=\(huge)MO,-9223372036854775808TU;BYSETPOS=\(huge)")
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(picky?.startDates(seriesStart: start, from: start, to: start.addingTimeInterval(1e7),
+                                  calendar: .current).isEmpty == true)
+    }
+
+    @Test(arguments: ["P9223372036854775807W", "P9999999999D", "PT9223372036854775807S"])
+    func hugeDurationsAreIgnored(duration: String) throws {
+        let event = try event("DTSTART:20261103T090000Z\nDURATION:\(duration)")
+        #expect(event.end == event.start)
+    }
+
+    @Test func endlessEventsEndSomewhere() throws {
+        let endless = try event("DTSTART;VALUE=DATE:20261103\nDTEND;VALUE=DATE:99991231")
+        #expect(Calendar.current.dateComponents([.year], from: endless.start, to: endless.end).year == 100)
+    }
+
+    @Test func weekLayoutHandlesEndlessEvents() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let entry = WeekLayout<Int>.Entry(id: 1, start: start, end: .distantFuture, isAllDay: true)
+        let clock = ContinuousClock()
+        var layout: WeekLayout<Int>?
+        let time = clock.measure { layout = WeekLayout(weekStart: start, entries: [entry], maxLanes: 3) }
+        #expect(layout?.items.first.map { $0.lastColumn - $0.firstColumn } == 6)
+        #expect(time < .milliseconds(200))
+    }
+}
+
 @Suite struct ICSImportTests {
     let persistence: PersistenceController
     let repository: Repository

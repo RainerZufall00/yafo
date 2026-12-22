@@ -55,14 +55,14 @@ nonisolated public struct WeekLayout<ID: Hashable> {
         let lastColumn = columnCount - 1
 
         let placed: [Placed] = entries.compactMap { entry in
-            let columns = calendar.days(from: entry.start, to: entry.end).map {
-                calendar.dateComponents([.day], from: weekStart, to: $0).day ?? 0
-            }
-            guard let minColumn = columns.min(), let maxColumn = columns.max(),
-                  maxColumn >= 0, minColumn <= lastColumn else { return nil }
+            // Nur erster und letzter Tag zählen; ein Termin kann Jahre dauern.
+            let days = calendar.dayRange(from: entry.start, to: entry.end)
+            let minColumn = calendar.dateComponents([.day], from: weekStart, to: days.lowerBound).day ?? 0
+            let maxColumn = calendar.dateComponents([.day], from: weekStart, to: days.upperBound).day ?? 0
+            guard maxColumn >= 0, minColumn <= lastColumn else { return nil }
             return Placed(entry: entry, first: max(minColumn, 0), last: min(maxColumn, lastColumn),
                           before: minColumn < 0, after: maxColumn > lastColumn,
-                          spanning: entry.isAllDay || columns.count > 1)
+                          spanning: entry.isAllDay || minColumn < maxColumn)
         }
         .sorted { a, b in
             if a.spanning != b.spanning { return a.spanning }

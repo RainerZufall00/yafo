@@ -45,8 +45,8 @@ nonisolated public extension Calendar {
         return date(byAdding: .day, value: Int((duration / 86_400).rounded()), to: start) ?? start
     }
 
-    /// Die Tage (jeweils 0 Uhr), die ein Termin berührt. Das Ende ist exklusiv.
-    func days(from start: Date, to end: Date) -> [Date] {
+    /// Erster und letzter Tag (jeweils 0 Uhr), die ein Termin berührt. Das Ende ist exklusiv.
+    func dayRange(from start: Date, to end: Date) -> ClosedRange<Date> {
         let stop = max(start, end)
         let first = startOfDay(for: start)
         var last = startOfDay(for: stop)
@@ -54,9 +54,15 @@ nonisolated public extension Calendar {
         if last > first, last == stop {
             last = date(byAdding: .day, value: -1, to: last)!
         }
+        return first...last
+    }
+
+    /// Alle Tage (jeweils 0 Uhr), die ein Termin berührt. Das Ende ist exklusiv.
+    func days(from start: Date, to end: Date) -> [Date] {
+        let range = dayRange(from: start, to: end)
         var result: [Date] = []
-        var day = first
-        while day <= last {
+        var day = range.lowerBound
+        while day <= range.upperBound {
             result.append(day)
             day = date(byAdding: .day, value: 1, to: day)!
         }

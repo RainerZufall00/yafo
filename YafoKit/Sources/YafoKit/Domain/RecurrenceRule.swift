@@ -85,7 +85,8 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
         guard let freq = values["FREQ"].flatMap(Frequency.init(rawValue:)) else { return nil }
         self.init(frequency: freq)
         if let raw = values["INTERVAL"] {
-            guard let value = Int(raw), value > 0 else { return nil }
+            // Obergrenze, damit sich beim Berechnen nichts überschlägt.
+            guard let value = Int(raw), (1...10_000).contains(value) else { return nil }
             interval = value
         }
         if let raw = values["COUNT"] {
@@ -110,7 +111,7 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
             }
         }
         if let raw = values["BYMONTHDAY"] {
-            byMonthDay = raw.split(separator: ",").compactMap { Int($0) }.filter { $0 != 0 && abs($0) <= 31 }
+            byMonthDay = raw.split(separator: ",").compactMap { Int($0) }.filter { $0 != 0 && (-31...31).contains($0) }
         }
         if let raw = values["BYMONTH"] {
             byMonth = raw.split(separator: ",").compactMap { Int($0) }.filter { (1...12).contains($0) }
