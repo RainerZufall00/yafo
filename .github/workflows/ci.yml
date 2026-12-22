@@ -37,6 +37,10 @@ jobs:
           build
       # Auf dem Mac, ohne Simulator. Deutsche Zeitzone, damit auch die Zeitumstellung geprüft wird.
       - name: Tests von YafoKit
-        run: swift test --package-path YafoKit --quiet
+        run: |
+          # Datums- und Worterkennung von Apple richten sich nach der Sprache des Rechners.
+          defaults write -g AppleLanguages -array de-DE
+          defaults write -g AppleLocale -string de_DE
+          swift test --package-path YafoKit --quiet
         env:
           TZ: Europe/Berlin
