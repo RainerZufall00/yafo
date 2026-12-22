@@ -29,6 +29,27 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: sudo xcode-select -s "$XCODE_APP"
+      # Die Texterkennung braucht Apples deutsches Wortartenmodell. iPhones haben es, der Runner lädt es
+      # während des Builds.
+      - name: Deutsches Wortartenmodell anfordern
+        run: |
+          cat > "$RUNNER_TEMP/modell.swift" <<'EOF'
+          import Foundation
+          import NaturalLanguage
+          func isReady() -> Bool {
+              let text = "Kindergeburtstag von Mia"
+              let tagger = NLTagger(tagSchemes: [.lexicalClass])
+              tagger.string = text
+              return tagger.tag(at: text.startIndex, unit: .word, scheme: .lexicalClass).0 == .noun
+          }
+          let start = Date()
+          NLTagger.requestAssets(for: .german, tagScheme: .lexicalClass) { result, error in
+              print("Antwort:", result.rawValue, error.map { "\($0)" } ?? "")
+          }
+          while !isReady(), Date().timeIntervalSince(start) < 300 { RunLoop.main.run(until: Date() + 2) }
+          print(isReady() ? "Modell bereit nach" : "Modell fehlt nach", Int(Date().timeIntervalSince(start)), "s")
+          EOF
+          nohup swift "$RUNNER_TEMP/modell.swift" > "$RUNNER_TEMP/modell.log" 2>&1 &
       - name: App, Widgets und Share Extension bauen
         run: >
           xcodebuild -project yafo.xcodeproj -scheme yafo
@@ -38,27 +59,8 @@ jobs:
       # Auf dem Mac, ohne Simulator. Deutsche Zeitzone, damit auch die Zeitumstellung geprüft wird.
       - name: Tests von YafoKit
         run: |
-          # Die Texterkennung braucht Apples deutsches Wortartenmodell; iPhones haben es, der Runner nicht.
-          cat > "$RUNNER_TEMP/modell.swift" <<'EOF'
-          import Foundation
-          import NaturalLanguage
-          func tags() -> [String] {
-              let text = "Kindergeburtstag von Mia"
-              let tagger = NLTagger(tagSchemes: [.lexicalClass])
-              tagger.string = text
-              return tagger.tags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass,
-                                 options: .omitWhitespace).map { $0.0?.rawValue ?? "-" }
-          }
-          print("vorher:", tags())
-          let done = DispatchSemaphore(value: 0)
-          NLTagger.requestAssets(for: .german, tagScheme: .lexicalClass) { result, error in
-              print("Modell:", ["verfügbar", "nicht verfügbar", "Fehler"][result.rawValue], error as Any)
-              done.signal()
-          }
-          if done.wait(timeout: .now() + 180) == .timedOut { print("Modell: Zeit um") }
-          print("nachher:", tags())
-          EOF
-          swift "$RUNNER_TEMP/modell.swift"
+          while pgrep -qf modell.swift; do sleep 2; done
+          cat "$RUNNER_TEMP/modell.log"
           swift test --package-path YafoKit --quiet
         env:
           TZ: Europe/Berlin
