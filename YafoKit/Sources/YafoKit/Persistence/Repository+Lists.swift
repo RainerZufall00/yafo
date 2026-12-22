@@ -238,11 +238,6 @@ extension Repository {
             .first { $0 >= earliest }
     }
 
-    /// Löscht alle erledigten Todos der Liste.
-    public func clearDoneTodos(in scope: ListScope) {
-        doneTodos(in: scope).forEach(delete)
-    }
-
     private func todos(in scope: ListScope, done: Bool) -> [TodoItem] {
         let request = NSFetchRequest<TodoItem>(entityName: "TodoItem")
         request.predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
