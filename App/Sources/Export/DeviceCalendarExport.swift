@@ -87,7 +87,8 @@ final class DeviceCalendarExport {
             let duration = (event.end ?? original).timeIntervalSince(event.start ?? original)
             let start = exception.start ?? original
             fill(occurrence, title: exception.title ?? event.title, start: start,
-                 end: exception.end ?? start.addingTimeInterval(duration), isAllDay: event.isAllDay,
+                 end: exception.end ?? Calendar.current.end(from: start, lasting: duration, isAllDay: event.isAllDay),
+                 isAllDay: event.isAllDay,
                  location: exception.location ?? event.location,
                  notes: exception.notes ?? repository.exportDescription(of: event))
             try store.save(occurrence, span: .thisEvent, commit: false)

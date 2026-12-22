@@ -60,7 +60,8 @@ nonisolated public enum SubscriptionFeed {
                                                     isAllDay: override.isAllDay, location: override.location))
                 } else {
                     result.append(SubscriptionEntry(uid: uid, title: title, start: start,
-                                                    end: start.addingTimeInterval(duration),
+                                                    end: seriesCalendar.end(from: start, lasting: duration,
+                                                                            isAllDay: event.isAllDay),
                                                     isAllDay: event.isAllDay, location: event.location))
                 }
             }

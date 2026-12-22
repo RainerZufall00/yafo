@@ -42,6 +42,11 @@ nonisolated public extension Event {
         return max(end.timeIntervalSince(start), 0)
     }
 
+    /// Ende eines Vorkommens ohne Ausnahme, das zu diesem Zeitpunkt beginnt.
+    func regularEnd(from start: Date) -> Date {
+        seriesCalendar.end(from: start, lasting: duration, isAllDay: isAllDay)
+    }
+
     func exception(for originalStart: Date) -> EventException? {
         exceptions?.first { $0.originalDate == originalStart }
     }
@@ -57,7 +62,9 @@ nonisolated public extension Event {
         let exceptionsByDate = Dictionary((exceptions ?? []).compactMap { e in e.originalDate.map { ($0, e) } },
                                           uniquingKeysWith: { first, _ in first })
         var result: [Occurrence] = []
-        let starts = rule.startDates(seriesStart: start, from: interval.start.addingTimeInterval(-duration),
+        // Ganztägiges kann wegen der Zeitumstellung bis zu zwei Stunden länger dauern als das erste Vorkommen.
+        let longest = duration + (isAllDay ? 7200 : 0)
+        let starts = rule.startDates(seriesStart: start, from: interval.start.addingTimeInterval(-longest),
                                      to: interval.end, calendar: seriesCalendar)
         for originalStart in starts where exceptionsByDate[originalStart] == nil {
             let occurrence = occurrence(originalStart: originalStart)
@@ -75,7 +82,7 @@ nonisolated public extension Event {
     func occurrence(originalStart: Date) -> Occurrence {
         let exception = isRecurring ? exception(for: originalStart) : nil
         let start = exception?.start ?? originalStart
-        let end = exception?.end ?? originalStart.addingTimeInterval(duration)
+        let end = exception?.end ?? regularEnd(from: originalStart)
         return Occurrence(event: self, originalStart: originalStart, start: start, end: max(end, start),
                           title: exception?.title ?? title ?? "", location: exception?.location ?? location,
                           notes: exception?.notes ?? notes, isAllDay: isAllDay, isRecurring: isRecurring)

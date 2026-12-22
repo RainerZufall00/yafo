@@ -38,6 +38,13 @@ nonisolated public struct MonthGrid: Sendable {
 }
 
 nonisolated public extension Calendar {
+    /// Ende eines Termins, der so lange dauert wie das erste Vorkommen seiner Serie. Ganztägiges zählt
+    /// in Tagen: Bei der Zeitumstellung haben sie 23 oder 25 Stunden.
+    func end(from start: Date, lasting duration: TimeInterval, isAllDay: Bool) -> Date {
+        guard isAllDay else { return start.addingTimeInterval(duration) }
+        return date(byAdding: .day, value: Int((duration / 86_400).rounded()), to: start) ?? start
+    }
+
     /// Die Tage (jeweils 0 Uhr), die ein Termin berührt. Das Ende ist exklusiv.
     func days(from start: Date, to end: Date) -> [Date] {
         let stop = max(start, end)

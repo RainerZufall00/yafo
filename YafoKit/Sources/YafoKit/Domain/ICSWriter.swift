@@ -75,7 +75,8 @@ nonisolated public enum ICSWriter {
             guard item.recurrenceRule != nil else { continue }
             for change in item.overrides where !change.isCancelled {
                 let start = change.start ?? change.originalStart
-                let end = change.end ?? start.addingTimeInterval(item.end.timeIntervalSince(item.start))
+                let end = change.end ?? Calendar.current.end(
+                    from: start, lasting: item.end.timeIntervalSince(item.start), isAllDay: item.isAllDay)
                 lines.append("BEGIN:VEVENT")
                 lines.append("UID:\(escape(item.uid))")
                 lines.append(stamp)

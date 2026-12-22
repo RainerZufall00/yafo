@@ -56,8 +56,7 @@ extension Repository {
             exception.title = draft.title == event.title ? nil : draft.title
             exception.location = draft.location == event.location ? nil : draft.location
             exception.notes = draft.notes == event.notes ? nil : draft.notes
-            let movesTime = draft.start != originalStart
-                || draft.end.timeIntervalSince(draft.start) != event.duration
+            let movesTime = draft.start != originalStart || draft.end != event.regularEnd(from: originalStart)
             exception.start = movesTime ? Self.wholeSeconds(draft.start) : nil
             exception.end = movesTime ? Self.wholeSeconds(draft.end) : nil
             event.updatedAt = .now
