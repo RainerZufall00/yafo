@@ -2463,6 +2463,42 @@
         }
       }
     },
+    "iCloud cannot be reached right now. Please try again in a moment.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud ist gerade nicht erreichbar. Bitte versuche es gleich noch einmal."
+          }
+        }
+      }
+    },
+    "iCloud did not return an invitation code.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud hat keinen Einladungscode geliefert."
+          }
+        }
+      }
+    },
+    "iCloud is not available.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iCloud ist nicht verfügbar."
+          }
+        }
+      }
+    },
     "ICS opens in every calendar app; series and exceptions are kept, participants and comments are in the notes. CSV opens in Numbers or Excel.": {
       "localizations": {
         "de": {
@@ -3295,6 +3331,18 @@
         }
       }
     },
+    "Only the owner can invite members.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur der Owner kann Mitglieder einladen."
+          }
+        }
+      }
+    },
     "Only the owner of the family changes subscriptions of shared calendars.": {
       "localizations": {
         "de": {
@@ -3455,6 +3503,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle deinen Stil"
+          }
+        }
+      }
+    },
+    "Please sign in to iCloud in Settings.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte melde dich in den Einstellungen bei iCloud an."
+          }
+        }
+      }
+    },
+    "Please update yafo on both devices.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte aktualisiere yafo auf beiden Geräten."
           }
         }
       }
@@ -4305,12 +4377,36 @@
         }
       }
     },
+    "The code has already been used or was withdrawn. Ask for a new QR code.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Code wurde schon benutzt oder zurückgezogen. Bitte um einen neuen QR-Code."
+          }
+        }
+      }
+    },
     "The day before at %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Am Vortag um %@"
+          }
+        }
+      }
+    },
+    "The family no longer exists or the code has expired. Ask for a new QR code.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Familie gibt es nicht mehr, oder der Code ist abgelaufen. Bitte um einen neuen QR-Code."
           }
         }
       }
@@ -4331,6 +4427,30 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Daten der Familie liegen in deiner iCloud. Andere Erwachsene kannst du danach einladen."
+          }
+        }
+      }
+    },
+    "The iCloud storage of the family owner is full.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der iCloud-Speicher des Familien-Owners ist voll."
+          }
+        }
+      }
+    },
+    "The invitation could not be accepted. %@": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Einladung konnte nicht angenommen werden. %@"
           }
         }
       }
@@ -4361,6 +4481,42 @@
           "stringUnit": {
             "state": "translated",
             "value": "In diesem Bild scheint kein Datum zu stehen."
+          }
+        }
+      }
+    },
+    "This family is not in iCloud. Export a backup, reinstall yafo and restore the backup.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Familie ist nicht in iCloud. Exportiere ein Backup, installiere yafo neu und stelle das Backup wieder her."
+          }
+        }
+      }
+    },
+    "This invitation was withdrawn. Ask for a new QR code.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Einladung wurde zurückgezogen. Bitte um einen neuen QR-Code."
+          }
+        }
+      }
+    },
+    "This is your own family.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist deine eigene Familie."
           }
         }
       }
@@ -4807,6 +4963,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "Du"
+          }
+        }
+      }
+    },
+    "You are already a member of this family.": {
+      "comment": "Used in YafoKit (sharing).",
+      "extractionState": "manual",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bist schon Mitglied dieser Familie."
           }
         }
       }

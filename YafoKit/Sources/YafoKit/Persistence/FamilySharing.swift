@@ -20,15 +20,15 @@ public final class FamilySharing {
 
         public var errorDescription: String? {
             switch self {
-            case .noInviteCode: "iCloud did not return an invitation code."
-            case .ownFamily: "This is your own family."
-            case .alreadyMember: "You are already a member of this family."
-            case .cloudUnavailable: "iCloud is not available."
-            case .notOwner: "Only the owner can invite members."
-            case .inviteWithdrawn: "This invitation was withdrawn. Ask for a new QR code."
+            case .noInviteCode: String(localized: "iCloud did not return an invitation code.")
+            case .ownFamily: String(localized: "This is your own family.")
+            case .alreadyMember: String(localized: "You are already a member of this family.")
+            case .cloudUnavailable: String(localized: "iCloud is not available.")
+            case .notOwner: String(localized: "Only the owner can invite members.")
+            case .inviteWithdrawn: String(localized: "This invitation was withdrawn. Ask for a new QR code.")
             case .shareMissingInCloud:
-                "This family is not in iCloud. Export a backup, reinstall yafo and restore the backup."
-            case .acceptFailed(let reason): "The invitation could not be accepted. \(reason)"
+                String(localized: "This family is not in iCloud. Export a backup, reinstall yafo and restore the backup.")
+            case .acceptFailed(let reason): String(localized: "The invitation could not be accepted. \(reason)")
             }
         }
     }
@@ -241,15 +241,15 @@ public final class FamilySharing {
             return "\(detail.localizedDescription) (\(detail.domain) \(detail.code))"
         }
         let hint: String = switch CKError.Code(rawValue: ck.code) {
-        case .notAuthenticated: "Please sign in to iCloud in Settings."
+        case .notAuthenticated: String(localized: "Please sign in to iCloud in Settings.")
         case .networkUnavailable, .networkFailure, .serviceUnavailable, .requestRateLimited, .zoneBusy:
-            "iCloud cannot be reached right now. Please try again in a moment."
+            String(localized: "iCloud cannot be reached right now. Please try again in a moment.")
         case .unknownItem, .zoneNotFound, .userDeletedZone:
-            "The family no longer exists or the code has expired. Ask for a new QR code."
+            String(localized: "The family no longer exists or the code has expired. Ask for a new QR code.")
         case .permissionFailure, .participantMayNeedVerification:
-            "The code has already been used or was withdrawn. Ask for a new QR code."
-        case .quotaExceeded: "The iCloud storage of the family owner is full."
-        case .incompatibleVersion: "Please update yafo on both devices."
+            String(localized: "The code has already been used or was withdrawn. Ask for a new QR code.")
+        case .quotaExceeded: String(localized: "The iCloud storage of the family owner is full.")
+        case .incompatibleVersion: String(localized: "Please update yafo on both devices.")
         default: ck.localizedDescription
         }
         return "\(hint) (CKError \(ck.code))"
