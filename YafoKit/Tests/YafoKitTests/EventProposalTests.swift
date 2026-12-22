@@ -79,14 +79,24 @@ import Testing
     }
 
     @Test func extractorReadsLettersBrokenIntoLines() throws {
+        // „Gestern“ rechnet Apples Erkennung ab der echten Uhr, deshalb gilt sie hier für den ganzen Brief.
+        let today = cal.startOfDay(for: .now)
+        let evening = cal.date(byAdding: .day, value: 8, to: today)!
+        let party = cal.date(byAdding: .day, value: 200, to: today)!
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "de_DE")
+        func text(_ date: Date, _ pattern: String) -> String {
+            format.dateFormat = pattern
+            return format.string(from: date)
+        }
         // So liefert die Texterkennung den Elternbrief: Sätze über mehrere Zeilen.
         let lines = ["9:41", "Grundschule am", "Park", "Liebe Eltern,",
-                     "der Elternabend der Klasse 2b findet", "am Donnerstag, 12.11.2026 um 19:30",
-                     "Uhr in der Aula statt.", "Das Sommerfest feiern wir am", "27.06.2027.",
+                     "der Elternabend der Klasse 2b findet", "am \(text(evening, "EEEE, dd.MM.yyyy")) um 19:30",
+                     "Uhr in der Aula statt.", "Das Sommerfest feiern wir am", "\(text(party, "dd.MM.yyyy")).",
                      "Viele Grüße", "Frau Berger", "Gestern 18:02"]
-        let proposals = TextEventExtractor.proposals(in: lines, now: now, calendar: cal)
-        #expect(proposals.map(\.title) == ["Elternabend", "Sommerfest"])
-        #expect(proposals.first?.start == date(2026, 11, 12, 19, 30))
+        let proposals = TextEventExtractor.proposals(in: lines, now: .now, calendar: cal)
+        #expect(proposals.map(\.title) == ["Elternabend", "Sommerfest"], "\(proposals)")
+        #expect(proposals.first?.start == cal.date(bySettingHour: 19, minute: 30, second: 0, of: evening))
         #expect(proposals.first?.location == "Aula")
         #expect(proposals.last?.isAllDay == true)
         #expect(proposals.last?.location == nil)
