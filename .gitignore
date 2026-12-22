@@ -17,3 +17,6 @@ Config/Local.xcconfig
 
 # App-Store-Rohaufnahmen
 AppStore/Screenshots/raw/
+
+# Python (Tools/)
+__pycache__/
