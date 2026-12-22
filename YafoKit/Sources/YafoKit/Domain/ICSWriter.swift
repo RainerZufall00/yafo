@@ -57,6 +57,8 @@ nonisolated public enum ICSWriter {
     public static func document(name: String?, items: [Item], now: Date = .now) -> String {
         var lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//yafo//yafo//DE", "CALSCALE:GREGORIAN"]
         if let name { lines.append("X-WR-CALNAME:\(escape(name))") }
+        let zones = Set(items.filter { !$0.isAllDay }.compactMap { $0.timeZone.flatMap(namedZone) })
+        lines += zones.sorted { $0.identifier < $1.identifier }.flatMap { timeZoneLines($0, now: now) }
         let stamp = "DTSTAMP:\(utc(now))"
         for item in items {
             lines.append("BEGIN:VEVENT")
@@ -64,7 +66,7 @@ nonisolated public enum ICSWriter {
             lines.append(stamp)
             lines += dateLines(item, start: item.start, end: item.end)
             if let rule = item.recurrenceRule {
-                lines.append("RRULE:\(rule)")
+                lines.append("RRULE:\(item.isAllDay ? endingWithDate(rule) : rule)")
                 for cancelled in item.overrides where cancelled.isCancelled {
                     lines.append(dateProperty("EXDATE", cancelled.originalStart, item))
                 }
@@ -118,10 +120,78 @@ nonisolated public enum ICSWriter {
         if item.isAllDay {
             return "\(name);VALUE=DATE:\(format(date, "yyyyMMdd", TimeZone.current))"
         }
-        if let id = item.timeZone, let zone = TimeZone(identifier: id), id != "UTC", id != "GMT" {
-            return "\(name);TZID=\(id):\(format(date, "yyyyMMdd'T'HHmmss", zone))"
+        if let zone = item.timeZone.flatMap(namedZone) {
+            return "\(name);TZID=\(zone.identifier):\(format(date, "yyyyMMdd'T'HHmmss", zone))"
         }
         return "\(name):\(utc(date))"
+    }
+
+    /// Ganztägige Serien enden mit einem Datum, so wie sie beginnen.
+    private static func endingWithDate(_ rule: String) -> String {
+        guard let until = RecurrenceRule(rrule: rule)?.until else { return rule }
+        return rule.replacingOccurrences(of: "UNTIL=[^;]*", with: "UNTIL=\(format(until, "yyyyMMdd", TimeZone.current))",
+                                         options: .regularExpression)
+    }
+
+    // MARK: Zeitzonen
+
+    /// `nil` für UTC, das ohne TZID auskommt.
+    private static func namedZone(_ id: String) -> TimeZone? {
+        id == "UTC" || id == "GMT" ? nil : TimeZone(identifier: id)
+    }
+
+    /// VTIMEZONE mit den heutigen Regeln der Zone. Folgt die Umstellung keiner festen Regel (z. B.
+    /// Marokko, wegen des Ramadan), fehlt die Beschreibung; Programme kennen die Zone dann über den Namen.
+    private static func timeZoneLines(_ zone: TimeZone, now: Date) -> [String] {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        func offset(_ seconds: Int) -> String {
+            String(format: "%@%02d%02d", seconds < 0 ? "-" : "+", abs(seconds) / 3600, abs(seconds) / 60 % 60)
+        }
+        /// Tag im Monat für „der n-te Wochentag“, `nth == -1` für den letzten.
+        func day(_ nth: Int, weekday: Int, month: Int, year: Int) -> Date? {
+            let first = calendar.date(from: DateComponents(year: year, month: month, day: 1))!
+            let days = calendar.range(of: .day, in: .month, for: first)!
+                .compactMap { calendar.date(byAdding: .day, value: $0 - 1, to: first) }
+                .filter { calendar.component(.weekday, from: $0) == weekday }
+            return nth == -1 ? days.last : days.dropFirst(nth - 1).first
+        }
+
+        var changes: [Date] = []
+        while changes.count < 10, let next = zone.nextDaylightSavingTimeTransition(after: changes.last ?? now) {
+            changes.append(next)
+        }
+        var parts: [String] = []
+        if changes.isEmpty {
+            let fixed = offset(zone.secondsFromGMT(for: now))
+            parts = ["BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:\(fixed)", "TZOFFSETTO:\(fixed)",
+                     "END:STANDARD"]
+        } else {
+            guard changes.count == 10 else { return [] }
+            // Je eine Regel für Beginn und Ende der Sommerzeit; sie muss auch für die nächsten Jahre stimmen.
+            for index in zone.isDaylightSavingTime(for: changes[0]) ? [0, 1] : [1, 0] {
+                let from = zone.secondsFromGMT(for: changes[index].addingTimeInterval(-1))
+                let to = zone.secondsFromGMT(for: changes[index])
+                let local = stride(from: index, to: 10, by: 2).map { changes[$0].addingTimeInterval(Double(from)) }
+                let c = calendar.dateComponents([.month, .day, .weekday], from: local[0])
+                let time = local[0].timeIntervalSince(calendar.startOfDay(for: local[0]))
+                func matches(_ nth: Int) -> Bool {
+                    local.allSatisfy { date in
+                        day(nth, weekday: c.weekday!, month: c.month!, year: calendar.component(.year, from: date))?
+                            .addingTimeInterval(time) == date
+                    }
+                }
+                guard let nth = [-1, 1, 2, 3, 4].first(where: matches),
+                      let start = day(nth, weekday: c.weekday!, month: c.month!, year: 1970) else { return [] }
+                let kind = zone.isDaylightSavingTime(for: changes[index]) ? "DAYLIGHT" : "STANDARD"
+                let weekday = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"][c.weekday! - 1]
+                parts += ["BEGIN:\(kind)",
+                          "DTSTART:\(format(start.addingTimeInterval(time), "yyyyMMdd'T'HHmmss", calendar.timeZone))",
+                          "RRULE:FREQ=YEARLY;BYMONTH=\(c.month!);BYDAY=\(nth)\(weekday)",
+                          "TZOFFSETFROM:\(offset(from))", "TZOFFSETTO:\(offset(to))", "END:\(kind)"]
+            }
+        }
+        return ["BEGIN:VTIMEZONE", "TZID:\(zone.identifier)"] + parts + ["END:VTIMEZONE"]
     }
 
     private static func utc(_ date: Date) -> String {

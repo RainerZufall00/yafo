@@ -155,6 +155,63 @@ import Testing
     }
 }
 
+@Suite struct ICSWriterFormatTests {
+    let berlin = TimeZone(identifier: "Europe/Berlin")!
+
+    func date(_ y: Int, _ m: Int, _ d: Int, _ h: Int = 0) -> Date {
+        Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: h))!
+    }
+
+    /// Das Ende einer ganztägigen Serie ist wie ihr Beginn ein Datum ohne Uhrzeit (RFC 5545).
+    @Test func allDaySeriesEndsWithADate() throws {
+        let until = date(2026, 12, 31).addingTimeInterval(86_399)
+        let rule = RecurrenceRule(frequency: .weekly, until: until).rruleString
+        func text(isAllDay: Bool) -> String {
+            ICSWriter.document(name: nil, items: [
+                .init(uid: "x", title: "Putzen", start: date(2026, 11, 5), end: date(2026, 11, 6), isAllDay: isAllDay,
+                      timeZone: isAllDay ? nil : "Europe/Berlin", recurrenceRule: rule)])
+        }
+        #expect(text(isAllDay: true).contains("RRULE:FREQ=WEEKLY;UNTIL=20261231\r\n"))
+        #expect(text(isAllDay: false).contains("RRULE:\(rule)\r\n"))
+        // Zurückgelesen sind es dieselben Tage.
+        let parsed = try #require(ICSParser.parse(text(isAllDay: true)).first)
+        let days = try #require(RecurrenceRule(rrule: parsed.recurrenceRule ?? ""))
+            .startDates(seriesStart: parsed.start, from: .distantPast, to: .distantFuture, calendar: .current)
+        #expect(days.count == 9 && days.last == date(2026, 12, 31))
+    }
+
+    @Test func timeZonesAreDescribed() {
+        func item(_ zone: String) -> ICSWriter.Item {
+            .init(uid: zone, title: "A", start: date(2026, 11, 5, 9), end: date(2026, 11, 5, 10), isAllDay: false,
+                  timeZone: zone)
+        }
+        let text = ICSWriter.document(name: nil, items: [item("Europe/Berlin"), item("Europe/Berlin"),
+                                                         item("America/New_York"), item("Asia/Tokyo"), item("UTC")])
+        #expect(text.components(separatedBy: "BEGIN:VTIMEZONE").count == 4)
+        #expect(text.contains("""
+            BEGIN:VTIMEZONE
+            TZID:Europe/Berlin
+            BEGIN:DAYLIGHT
+            DTSTART:19700329T020000
+            RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU
+            TZOFFSETFROM:+0100
+            TZOFFSETTO:+0200
+            END:DAYLIGHT
+            BEGIN:STANDARD
+            DTSTART:19701025T030000
+            RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU
+            TZOFFSETFROM:+0200
+            TZOFFSETTO:+0100
+            END:STANDARD
+            END:VTIMEZONE
+            """.replacingOccurrences(of: "\n", with: "\r\n")))
+        #expect(text.contains("DTSTART:19700308T020000\r\nRRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU"))
+        #expect(text.contains("TZID:Asia/Tokyo\r\nBEGIN:STANDARD\r\nDTSTART:19700101T000000\r\nTZOFFSETFROM:+0900"))
+        #expect(ICSParser.parse(text).count == 5)
+        #expect(ICSParser.parse(text).allSatisfy { $0.start == date(2026, 11, 5, 9) })
+    }
+}
+
 @Suite struct ICSImportTests {
     let persistence: PersistenceController
     let repository: Repository
