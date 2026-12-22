@@ -38,9 +38,27 @@ jobs:
       # Auf dem Mac, ohne Simulator. Deutsche Zeitzone, damit auch die Zeitumstellung geprüft wird.
       - name: Tests von YafoKit
         run: |
-          # Datums- und Worterkennung von Apple richten sich nach der Sprache des Rechners.
-          defaults write -g AppleLanguages -array de-DE
-          defaults write -g AppleLocale -string de_DE
+          # Die Texterkennung braucht Apples deutsches Wortartenmodell; iPhones haben es, der Runner nicht.
+          cat > "$RUNNER_TEMP/modell.swift" <<'EOF'
+          import Foundation
+          import NaturalLanguage
+          func tags() -> [String] {
+              let text = "Kindergeburtstag von Mia"
+              let tagger = NLTagger(tagSchemes: [.lexicalClass])
+              tagger.string = text
+              return tagger.tags(in: text.startIndex..<text.endIndex, unit: .word, scheme: .lexicalClass,
+                                 options: .omitWhitespace).map { $0.0?.rawValue ?? "-" }
+          }
+          print("vorher:", tags())
+          let done = DispatchSemaphore(value: 0)
+          NLTagger.requestAssets(for: .german, tagScheme: .lexicalClass) { result, error in
+              print("Modell:", ["verfügbar", "nicht verfügbar", "Fehler"][result.rawValue], error as Any)
+              done.signal()
+          }
+          if done.wait(timeout: .now() + 180) == .timedOut { print("Modell: Zeit um") }
+          print("nachher:", tags())
+          EOF
+          swift "$RUNNER_TEMP/modell.swift"
           swift test --package-path YafoKit --quiet
         env:
           TZ: Europe/Berlin
