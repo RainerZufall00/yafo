@@ -46,7 +46,7 @@ extension Repository {
     public func update(_ event: Event, occurrence originalStart: Date? = nil, with draft: EventDraft,
                        scope: SeriesScope = .allOccurrences) -> Event {
         guard event.isRecurring, let originalStart, let seriesStart = event.start else {
-            return updateWholeEvent(event, with: draft, shiftingExceptionsBy: 0)
+            return updateWholeEvent(event, with: draft)
         }
         switch scope {
         case .thisOccurrence:
@@ -67,12 +67,12 @@ extension Repository {
 
         case .thisAndFollowing, .allOccurrences:
             // Verschiebung des Vorkommens auf die ganze Serie übertragen.
-            let current = event.occurrence(originalStart: originalStart)
-            let delta = draft.start.timeIntervalSince(current.start)
+            let shift = shift(of: event, occurrence: originalStart, with: draft)
             var series = draft
-            series.start = seriesStart.addingTimeInterval(delta)
-            series.end = series.start.addingTimeInterval(draft.end.timeIntervalSince(draft.start))
-            return updateWholeEvent(event, with: series, shiftingExceptionsBy: delta)
+            series.start = shift(seriesStart)
+            series.end = shift.calendar.end(from: series.start, lasting: draft.end.timeIntervalSince(draft.start),
+                                            isAllDay: draft.isAllDay)
+            return updateWholeEvent(event, with: series, shiftingExceptionsBy: shift)
         }
     }
 
@@ -146,7 +146,16 @@ extension Repository {
         event.updatedAt = .now
     }
 
-    private func updateWholeEvent(_ event: Event, with draft: EventDraft, shiftingExceptionsBy delta: TimeInterval) -> Event {
+    /// Wie weit `draft` das Vorkommen verschiebt, in der Zeitzone, in der die Serie danach rechnet.
+    private func shift(of event: Event, occurrence originalStart: Date, with draft: EventDraft) -> SeriesShift {
+        var calendar = event.seriesCalendar
+        if draft.isAllDay { calendar.timeZone = .current }
+        return SeriesShift(from: event.occurrence(originalStart: originalStart).start, to: draft.start,
+                           calendar: calendar)
+    }
+
+    private func updateWholeEvent(_ event: Event, with draft: EventDraft,
+                                  shiftingExceptionsBy shift: SeriesShift? = nil) -> Event {
         var target = event
         if persistence.store(of: draft.calendar) != persistence.store(of: event) {
             // Beziehungen über Stores hinweg sind nicht erlaubt: im Ziel-Store neu anlegen.
@@ -169,9 +178,9 @@ extension Repository {
             context.delete(event)
         }
         apply(draft, to: target)
-        if delta != 0 {
+        if let shift {
             for exception in target.exceptions ?? [] {
-                exception.originalDate = exception.originalDate?.addingTimeInterval(delta)
+                exception.originalDate = exception.originalDate.map { shift($0) }
             }
         }
         return target
@@ -180,8 +189,7 @@ extension Repository {
     private func splitSeries(_ event: Event, at originalStart: Date, with draft: EventDraft) -> Event {
         let originalRule = event.recurrenceRule
         let rule = event.rule!
-        let current = event.occurrence(originalStart: originalStart)
-        let delta = draft.start.timeIntervalSince(current.start)
+        let shift = shift(of: event, occurrence: originalStart, with: draft)
 
         var followingRule = draft.recurrenceRule
         if draft.recurrenceRule == originalRule, let count = rule.count {
@@ -204,7 +212,7 @@ extension Repository {
         for exception in event.exceptions ?? [] where (exception.originalDate ?? .distantPast) >= originalStart {
             if sameStore {
                 exception.event = following
-                exception.originalDate = exception.originalDate?.addingTimeInterval(delta)
+                exception.originalDate = exception.originalDate.map { shift($0) }
             } else {
                 context.delete(exception)
             }

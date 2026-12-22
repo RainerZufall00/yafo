@@ -66,6 +66,32 @@ struct ClockChangeTests {
         #expect(entries.first { $0.start == date(2026, 3, 29) }?.end == date(2026, 3, 30))
     }
 
+    @Test func movingAcrossTheClockChangeKeepsTheTime() {
+        let event = series("FREQ=WEEKLY", date(2026, 1, 7, 17), date(2026, 1, 7, 18))
+        repository.delete(event, occurrence: date(2026, 1, 14, 17), scope: .thisOccurrence)
+        // Mittwoch vor der Umstellung auf den Montag danach.
+        repository.move(event, occurrence: date(2026, 3, 25, 17), toDay: date(2026, 3, 30), scope: .allOccurrences)
+        #expect(event.start == date(2026, 1, 12, 17))
+        #expect(event.end == date(2026, 1, 12, 18))
+        #expect(event.exceptions?.first?.originalDate == date(2026, 1, 19, 17))
+    }
+
+    @Test func movingAllDaySeriesAcrossTheClockChangeKeepsWholeDays() {
+        let event = series("FREQ=WEEKLY", date(2026, 1, 4), date(2026, 1, 5), isAllDay: true)
+        repository.move(event, occurrence: date(2026, 3, 22), toDay: date(2026, 3, 29), scope: .allOccurrences)
+        #expect(event.start == date(2026, 1, 11))
+        #expect(event.end == date(2026, 1, 12))
+    }
+
+    @Test func splittingAcrossTheClockChangeKeepsLaterExceptions() {
+        let event = series("FREQ=WEEKLY", date(2026, 1, 7, 17), date(2026, 1, 7, 18))
+        repository.delete(event, occurrence: date(2026, 4, 8, 17), scope: .thisOccurrence)
+        let following = repository.move(event, occurrence: date(2026, 3, 25, 17), toDay: date(2026, 3, 30),
+                                        scope: .thisAndFollowing)
+        #expect(following.start == date(2026, 3, 30, 17))
+        #expect(following.exceptions?.first?.originalDate == date(2026, 4, 13, 17))
+    }
+
     @Test func exportedAllDayExceptionsStayOnOneDay() {
         let item = ICSWriter.Item(uid: "x", title: "Putzen", start: date(2026, 10, 25), end: date(2026, 10, 26),
                                   isAllDay: true, recurrenceRule: "FREQ=WEEKLY",
