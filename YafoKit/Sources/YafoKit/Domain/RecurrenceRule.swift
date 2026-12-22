@@ -213,6 +213,17 @@ nonisolated public struct RecurrenceRule: Equatable, Sendable {
         return days.indices.filter(wanted.contains).map { days[$0] }
     }
 
+    /// Dieselbe Regel mit Enddatum statt Anzahl. Nötig, wenn nur der spätere Teil einer Serie übernommen
+    /// wird: Die Anzahl würde sonst ab dort neu zählen. `seriesStart` ist der Beginn der ganzen Serie.
+    public func countAsEndDate(seriesStart: Date, calendar: Calendar) -> RecurrenceRule {
+        guard count != nil, let last = startDates(seriesStart: seriesStart, from: seriesStart, to: .distantFuture,
+                                                  calendar: calendar).last else { return self }
+        var rule = self
+        rule.count = nil
+        rule.until = last
+        return rule
+    }
+
     /// Anfang der Periode und die Tage (0 Uhr), die darin vorkommen.
     private func candidateDays(period: Int, firstDay: Date, calendar: Calendar) -> (Date, [Date])? {
         let firstComponents = calendar.dateComponents([.year, .month, .day, .weekday], from: firstDay)

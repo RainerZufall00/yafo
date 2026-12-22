@@ -103,6 +103,18 @@ import Testing
         #expect(window.count == 3) // 8., 9., 10. November
     }
 
+    @Test func countBecomesAnEndDateForAPartOfTheSeries() {
+        // Seit Anfang 2025 „20-mal“; importiert wird nur, was ab November 2025 kommt.
+        let rule = RecurrenceRule(rrule: "FREQ=MONTHLY;COUNT=20")!.countAsEndDate(seriesStart: date(2025, 1, 8, 9),
+                                                                                  calendar: calendar)
+        #expect(rule.count == nil && rule.until == date(2026, 8, 8, 9))
+        let rest = rule.startDates(seriesStart: date(2025, 11, 8, 9), from: .distantPast, to: .distantFuture,
+                                   calendar: calendar)
+        #expect(rest.count == 10)
+        let endless = RecurrenceRule(frequency: .daily)
+        #expect(endless.countAsEndDate(seriesStart: date(2025, 1, 1), calendar: calendar) == endless)
+    }
+
     @Test func untilIsInclusive() {
         let rule = RecurrenceRule(frequency: .daily, until: date(2026, 11, 3, 8))
         let result = rule.startDates(seriesStart: date(2026, 11, 1, 8), from: .distantPast, to: .distantFuture,

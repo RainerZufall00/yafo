@@ -48,13 +48,19 @@ final class DeviceCalendarImport {
             var master = Self.convert(anchor, uid: uid)
             master.recurrenceRule = rule
             let seriesStart = anchor.occurrenceDate ?? anchor.startDate!
-            let duration = anchor.endDate.timeIntervalSince(anchor.startDate)
+            master.end = calendar.end(from: seriesStart, lasting: master.end.timeIntervalSince(master.start),
+                                      isAllDay: master.isAllDay)
             master.start = seriesStart
-            master.end = seriesStart.addingTimeInterval(duration)
 
             // Fehlende Vorkommen werden zu Ausnahmen (EXDATE), geänderte zu Overrides.
             let present = Set(sorted.compactMap { $0.occurrenceDate ?? $0.startDate })
-            if let parsed = RecurrenceRule(rrule: rule) {
+            if var parsed = RecurrenceRule(rrule: rule) {
+                // „10-mal“ zählt ab dem Beginn der Serie, der vor dem Zeitraum liegen kann.
+                if let id = anchor.eventIdentifier, let begin = store.event(withIdentifier: id)?.startDate,
+                   begin < seriesStart {
+                    parsed = parsed.countAsEndDate(seriesStart: begin, calendar: calendar)
+                    master.recurrenceRule = parsed.rruleString
+                }
                 let expected = parsed.startDates(seriesStart: seriesStart, from: seriesStart, to: end, calendar: calendar)
                 master.excludedDates = expected.filter { !present.contains($0) }
             }
