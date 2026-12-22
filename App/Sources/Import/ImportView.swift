@@ -133,7 +133,7 @@ struct ImportView: View {
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                 Button("Load") { Task { await load(address: address) } }
-                    .disabled(Self.url(from: address) == nil)
+                    .disabled(SubscriptionFeed.normalizedURL(address) == nil)
             } footer: {
                 Text("For Google Calendar use the secret address in iCal format from the calendar settings. Reset it at Google after the import.")
             }
@@ -215,15 +215,8 @@ struct ImportView: View {
         show(deviceImport.events(in: chosen))
     }
 
-    static func url(from text: String) -> URL? {
-        var text = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if text.lowercased().hasPrefix("webcal://") { text = "https://" + text.dropFirst("webcal://".count) }
-        guard let url = URL(string: text), url.scheme == "https" || url.scheme == "http", url.host != nil else { return nil }
-        return url
-    }
-
     private func load(address: String) async {
-        guard let url = Self.url(from: address) else { return }
+        guard let url = SubscriptionFeed.normalizedURL(address) else { return }
         loading = true
         defer { loading = false }
         do {
