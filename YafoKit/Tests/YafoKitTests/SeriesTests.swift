@@ -83,6 +83,24 @@ import Testing
         #expect(second.start == day(7))
     }
 
+    @Test func clearingPlaceAndNotesOfOneOccurrence() throws {
+        let event = try weeklySwimming()
+        event.location = "Pool A"
+        event.notes = "Bring a towel"
+        var changed = draft(occurrences()[1])
+        changed.location = nil
+        changed.notes = nil
+        repository.update(event, occurrence: day(7), with: changed, scope: .thisOccurrence)
+        try repository.save()
+
+        #expect(occurrences()[1].location == nil && occurrences()[1].notes == nil)
+        #expect(occurrences()[2].location == "Pool A" && occurrences()[2].notes == "Bring a towel")
+        // Ohne eigene Angabe an der Serie ist nichts zu merken.
+        event.location = nil
+        repository.update(event, occurrence: day(7), with: changed, scope: .thisOccurrence)
+        #expect(event.exceptions?.first?.location == nil)
+    }
+
     @Test func cancellingOneOccurrence() throws {
         let event = try weeklySwimming()
         repository.delete(event, occurrence: day(14), scope: .thisOccurrence)

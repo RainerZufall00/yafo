@@ -83,9 +83,11 @@ nonisolated public extension Event {
         let exception = isRecurring ? exception(for: originalStart) : nil
         let start = exception?.start ?? originalStart
         let end = exception?.end ?? regularEnd(from: originalStart)
+        /// Leerer Text heißt: bei diesem Vorkommen geleert.
+        func text(_ own: String?, _ series: String?) -> String? { (own ?? series).flatMap { $0.isEmpty ? nil : $0 } }
         return Occurrence(event: self, originalStart: originalStart, start: start, end: max(end, start),
-                          title: exception?.title ?? title ?? "", location: exception?.location ?? location,
-                          notes: exception?.notes ?? notes, isAllDay: isAllDay, isRecurring: isRecurring)
+                          title: exception?.title ?? title ?? "", location: text(exception?.location, location),
+                          notes: text(exception?.notes, notes), isAllDay: isAllDay, isRecurring: isRecurring)
     }
 }
 

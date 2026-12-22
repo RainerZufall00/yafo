@@ -54,8 +54,9 @@ extension Repository {
             exception.isCancelled = false
             // Nur Abweichungen speichern, damit spätere Änderungen an der Serie durchgreifen.
             exception.title = draft.title == event.title ? nil : draft.title
-            exception.location = draft.location == event.location ? nil : draft.location
-            exception.notes = draft.notes == event.notes ? nil : draft.notes
+            // Geleertes steht als leerer Text da, sonst käme der Wert der Serie zurück.
+            exception.location = draft.location == event.location ? nil : draft.location ?? ""
+            exception.notes = draft.notes == event.notes ? nil : draft.notes ?? ""
             let movesTime = draft.start != originalStart || draft.end != event.regularEnd(from: originalStart)
             exception.start = movesTime ? Self.wholeSeconds(draft.start) : nil
             exception.end = movesTime ? Self.wholeSeconds(draft.end) : nil
