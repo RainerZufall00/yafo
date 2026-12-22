@@ -6,8 +6,20 @@ nonisolated public enum ShoppingDetails {
     /// Mengen zum Antippen.
     public static let amounts = ["1", "2", "3", "4", "6", "10"]
 
+    /// Ein Komma zwischen zwei Ziffern gehört zur Zahl („1,5 %“).
     public static func tokens(_ text: String) -> [String] {
-        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var parts = [""]
+        var previous: Character?
+        for index in text.indices {
+            let next = text[text.index(after: index)...].first
+            if text[index] == ",", !(previous?.isNumber == true && next?.isNumber == true) {
+                parts.append("")
+            } else {
+                parts[parts.count - 1].append(text[index])
+            }
+            previous = text[index]
+        }
+        return parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
 
     public static func contains(_ token: String, in text: String) -> Bool {

@@ -252,6 +252,14 @@ import Testing
         #expect(ShoppingDetails.toggle("Bio", in: text) == "500 g")
     }
 
+    @Test func decimalCommasStayTogether() {
+        let milk = ShoppingDetails.toggle("1,5 %", in: "")
+        #expect(ShoppingDetails.contains("1,5 %", in: milk))
+        #expect(ShoppingDetails.toggle("2", in: milk) == "2, 1,5 %")
+        #expect(ShoppingDetails.toggle("1,5 %", in: "2, 1,5 %, Bio") == "2, Bio")
+        #expect(ShoppingDetails.tokens("1,5 kg,Bio, 4") == ["1,5 kg", "Bio", "4"])
+    }
+
     @Test func variantsComeFromTheArticleGroup() {
         #expect(ShoppingDetails.variants(for: "Batterien", languageCode: "de").contains("AA (Mignon)"))
         #expect(ShoppingDetails.variants(for: "batteries", languageCode: "en").contains("AA"))
