@@ -229,6 +229,19 @@ import Testing
         #expect(ICSImportPreview(ICSParser.parse(seriesICS)).eventCount == 2)
     }
 
+    @Test func allDayEventsLastAtLeastOneDay() throws {
+        let text = """
+        BEGIN:VEVENT
+        UID:bin
+        DTSTART;VALUE=DATE:20261109
+        DTEND;VALUE=DATE:20261109
+        SUMMARY:Bins
+        END:VEVENT
+        """
+        let event = try #require(ICSParser.parse(text).first)
+        #expect(event.end == local(11, 10))
+    }
+
     @Test func importsSeriesWithExceptionsAndSkipsDuplicates() throws {
         let events = ICSParser.parse(seriesICS)
         let preview = ICSImportPreview(events)

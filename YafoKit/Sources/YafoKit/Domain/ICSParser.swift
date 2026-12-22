@@ -151,6 +151,10 @@ nonisolated public enum ICSParser {
             end = start.isAllDay ? calendar.date(byAdding: .day, value: 1, to: start.date)! : start.date
         }
         if end < start.date { end = start.date }
+        // Einfache Abfuhrkalender schreiben Beginn und Ende auf denselben Tag.
+        if start.isAllDay, end == start.date {
+            end = calendar.date(byAdding: .day, value: 1, to: start.date) ?? end
+        }
         // Manche Kalender schreiben „ohne Ende“ als Jahr 9999; so viele Tage kann niemand anzeigen.
         end = min(end, calendar.date(byAdding: .year, value: 100, to: start.date) ?? end)
 
