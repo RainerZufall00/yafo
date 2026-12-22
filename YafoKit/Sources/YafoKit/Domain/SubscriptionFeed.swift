@@ -31,6 +31,7 @@ nonisolated public enum SubscriptionFeed {
     /// Löst Serien im Zeitraum auf, lässt EXDATEs weg und ersetzt geänderte Vorkommen.
     public static func entries(from events: [ICSEvent], in window: DateInterval,
                                calendar: Calendar = .current) -> [SubscriptionEntry] {
+        let events = events.separatingLoneOccurrences()
         let overrides = Dictionary(
             events.compactMap { event in event.recurrenceID.map { (OverrideKey(uid: event.uid, start: $0), event) } },
             uniquingKeysWith: { _, last in last })

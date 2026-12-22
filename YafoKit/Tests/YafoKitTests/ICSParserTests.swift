@@ -202,6 +202,33 @@ import Testing
         """
     }
 
+    /// Outlook lädt oft nur zu einem einzelnen Termin einer Serie ein: ohne die Serie selbst.
+    @Test func singleOccurrencesWithoutTheirSeriesAreKept() throws {
+        func occurrence(_ day: Int, _ status: String = "CONFIRMED") -> String {
+            """
+            BEGIN:VEVENT
+            UID:board
+            RECURRENCE-ID:\(ics(11, day, 9))
+            DTSTART:\(ics(11, day, 10))
+            DTEND:\(ics(11, day, 11))
+            STATUS:\(status)
+            SUMMARY:Board \(day)
+            END:VEVENT
+            """
+        }
+        let events = ICSParser.parse([occurrence(9), occurrence(16), occurrence(23, "CANCELLED")].joined(separator: "\n"))
+        #expect(ICSImportPreview(events).eventCount == 2)
+        let result = repository.importICS(events, into: calendar, createdBy: nil)
+        #expect(result.created == 2 && result.exceptions == 0)
+        let month = DateInterval(start: local(11, 1), end: local(12, 1))
+        #expect(repository.occurrences(overlapping: month).map(\.start) == [local(11, 9, 10), local(11, 16, 10)])
+        // Noch einmal importiert: nichts doppelt.
+        #expect(repository.importICS(events, into: calendar, createdBy: nil).skipped == 2)
+        #expect(SubscriptionFeed.entries(from: events, in: month).map(\.title) == ["Board 9", "Board 16"])
+        // Gehört die Serie dazu, bleibt es bei den Ausnahmen.
+        #expect(ICSImportPreview(ICSParser.parse(seriesICS)).eventCount == 2)
+    }
+
     @Test func importsSeriesWithExceptionsAndSkipsDuplicates() throws {
         let events = ICSParser.parse(seriesICS)
         let preview = ICSImportPreview(events)

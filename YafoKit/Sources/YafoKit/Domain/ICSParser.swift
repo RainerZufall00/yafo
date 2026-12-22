@@ -44,6 +44,22 @@ nonisolated public struct ICSEvent: Equatable, Sendable {
     }
 }
 
+nonisolated extension [ICSEvent] {
+    /// Einzelne Vorkommen ohne ihre Serie als eigene Termine. So sieht eine Einladung aus Outlook aus, die
+    /// nur für einen Termin einer Serie gilt.
+    /// - Parameter knownSeries: UIDs von Serien, die es schon gibt; deren Vorkommen bleiben, was sie sind.
+    func separatingLoneOccurrences(knownSeries: Set<String> = []) -> [ICSEvent] {
+        let series = knownSeries.union(filter { $0.recurrenceID == nil }.map(\.uid))
+        return map { event in
+            guard let original = event.recurrenceID, !series.contains(event.uid) else { return event }
+            var single = event
+            single.uid += "#\(Int(original.timeIntervalSince1970))"
+            single.recurrenceID = nil
+            return single
+        }
+    }
+}
+
 /// Liest VEVENTs aus iCalendar-Text (RFC 5545). Gemeinsam für Abos und Importe.
 nonisolated public enum ICSParser {
     public static func parse(_ text: String, calendar: Calendar = .current) -> [ICSEvent] {

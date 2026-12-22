@@ -10,6 +10,7 @@ nonisolated public struct ICSImportPreview: Equatable, Sendable {
     public var withConferenceLinks: Int
 
     public init(_ events: [ICSEvent]) {
+        let events = events.separatingLoneOccurrences()
         let masters = events.filter { $0.recurrenceID == nil && !$0.isCancelled }
         eventCount = masters.count
         seriesCount = masters.filter { $0.recurrenceRule != nil }.count
@@ -38,6 +39,7 @@ extension Repository {
             (calendar.events ?? []).compactMap { event in event.importUID.map { ($0, event) } },
             uniquingKeysWith: { first, _ in first })
         var imported: [String: Event] = [:]
+        let events = events.separatingLoneOccurrences(knownSeries: Set(existing.keys))
 
         for ics in events where ics.recurrenceID == nil && !ics.isCancelled {
             if existing[ics.uid] != nil {
