@@ -119,6 +119,14 @@ import Testing
         #expect(events.contains("Trip,2026-11-20,2026-11-21,1,Me"))
     }
 
+    @Test func backupKnowsWhenThereIsNothingToSave() throws {
+        let fresh = Repository(persistence: try PersistenceController.makeTemporary())
+        let calendar = fresh.ensurePersonalCalendar(name: "Ich")
+        #expect(fresh.makeBackup().isEmpty)
+        fresh.createEvent(title: "Zoo", start: .now, end: .now, isAllDay: false, in: calendar, createdBy: nil)
+        #expect(!fresh.makeBackup().isEmpty)
+    }
+
     @Test func backupRoundTripIntoEmptyStore() throws {
         let swim = try seed()
         let backup = repository.makeBackup()

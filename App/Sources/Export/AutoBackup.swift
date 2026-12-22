@@ -24,7 +24,9 @@ extension AppModel {
     func autoBackupIfDue(now: Date = .now) async {
         let due = autoBackupEnabled
             && (lastAutoBackup.map { now.timeIntervalSince($0) >= Self.backupInterval } ?? true)
-        let data: Data? = if due { try? repository.makeBackup(now: now).encoded() } else { nil }
+        let backup = due ? repository.makeBackup(now: now) : nil
+        // Ein leerer Stand soll keins der letzten Backups verdrängen.
+        let data = backup.flatMap { $0.isEmpty ? nil : try? $0.encoded() }
         let name = Backup.fileName(at: now)
         let written = await Task.detached(priority: .background) {
             Self.moveVisibleBackups()

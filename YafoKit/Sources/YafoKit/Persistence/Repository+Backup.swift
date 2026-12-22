@@ -145,6 +145,11 @@ nonisolated public struct Backup: Codable, Equatable, Sendable {
         public var isMuted: Bool
     }
 
+    /// Noch nichts eingetragen. Nach einer Neuinstallation ist das so, bis iCloud die Daten geladen hat.
+    public var isEmpty: Bool {
+        families.isEmpty && events.isEmpty && shoppingItems.isEmpty && todos.isEmpty && subscriptions.isEmpty
+    }
+
     public func encoded() throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
