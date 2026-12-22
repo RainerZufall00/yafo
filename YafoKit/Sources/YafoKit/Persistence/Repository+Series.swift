@@ -67,13 +67,25 @@ extension Repository {
 
         case .thisAndFollowing, .allOccurrences:
             // Verschiebung des Vorkommens auf die ganze Serie übertragen.
-            let shift = shift(of: event, occurrence: originalStart, with: draft)
+            let wanted = shift(of: event, occurrence: originalStart, with: draft)
+            let (rule, shift) = move(draft.recurrenceRule, of: event, startingAt: seriesStart, by: wanted)
+            moveException(of: event, at: originalStart, with: draft)
             var series = draft
+            series.recurrenceRule = rule
             series.start = shift(seriesStart)
             series.end = shift.calendar.end(from: series.start, lasting: draft.end.timeIntervalSince(draft.start),
                                             isAllDay: draft.isAllDay)
             return updateWholeEvent(event, with: series, shiftingExceptionsBy: shift)
         }
+    }
+
+    /// Ob „diesen und folgende“ und „alle“ möglich sind, wenn das Vorkommen neu bei `start` beginnt. Regeln
+    /// wie „jeden zweiten Montag im Monat“ lassen sich nicht auf einen anderen Tag verschieben.
+    public func canMoveSeries(_ event: Event, occurrence originalStart: Date, to start: Date) -> Bool {
+        guard let rule = event.rule else { return true }
+        let shift = SeriesShift(from: event.occurrence(originalStart: originalStart).start, to: start,
+                                calendar: event.seriesCalendar)
+        return rule.moved(by: shift, seriesStart: originalStart) != nil
     }
 
     /// Verschiebt ein Vorkommen auf einen anderen Tag (Drag & Drop im Kalender); Uhrzeit und Dauer bleiben.
@@ -154,6 +166,31 @@ extension Repository {
                            calendar: calendar)
     }
 
+    /// Überträgt die Verschiebung auf die Wochentage und das Ende der Regel. Hat der Nutzer das Muster selbst
+    /// geändert, gilt seines. Geht es nicht eindeutig, bleibt die Serie auf ihren Tagen.
+    private func move(_ text: String?, of event: Event, startingAt start: Date,
+                      by shift: SeriesShift) -> (String?, SeriesShift) {
+        guard shift.days != 0 || shift.time != 0, let text, let rule = RecurrenceRule(rrule: text),
+              let old = event.rule, rule.hasSamePattern(as: old) else { return (text, shift) }
+        var shift = shift
+        var moved = rule.moved(by: shift, seriesStart: start)
+        if moved == nil {
+            shift = shift.timeOnly
+            moved = rule.moved(by: shift, seriesStart: start)
+        }
+        guard var moved else { return (text, shift) }
+        // Ein neu gewähltes Ende gilt so, wie es gewählt wurde.
+        if rule.until != old.until { moved.until = rule.until }
+        return (moved.rruleString, shift)
+    }
+
+    /// War das Vorkommen schon einzeln verlegt, wandert es auf seinen neuen Platz mit.
+    private func moveException(of event: Event, at originalStart: Date, with draft: EventDraft) {
+        guard let exception = event.exception(for: originalStart), exception.start != nil else { return }
+        exception.start = Self.wholeSeconds(draft.start)
+        exception.end = Self.wholeSeconds(draft.end)
+    }
+
     private func updateWholeEvent(_ event: Event, with draft: EventDraft,
                                   shiftingExceptionsBy shift: SeriesShift? = nil) -> Event {
         var target = event
@@ -189,7 +226,8 @@ extension Repository {
     private func splitSeries(_ event: Event, at originalStart: Date, with draft: EventDraft) -> Event {
         let originalRule = event.recurrenceRule
         let rule = event.rule!
-        let shift = shift(of: event, occurrence: originalStart, with: draft)
+        let wanted = shift(of: event, occurrence: originalStart, with: draft)
+        moveException(of: event, at: originalStart, with: draft)
 
         var followingRule = draft.recurrenceRule
         if draft.recurrenceRule == originalRule, let count = rule.count {
@@ -200,12 +238,18 @@ extension Repository {
             remaining.count = max(count - before, 1)
             followingRule = remaining.rruleString
         }
+        let (movedRule, shift) = move(followingRule, of: event, startingAt: originalStart, by: wanted)
         end(event, rule: rule, before: originalStart)
 
-        let following = createEvent(title: draft.title, start: draft.start, end: draft.end, isAllDay: draft.isAllDay,
-                                    in: draft.calendar, createdBy: event.createdBy)
         var followingDraft = draft
-        followingDraft.recurrenceRule = followingRule
+        followingDraft.recurrenceRule = movedRule
+        followingDraft.start = shift(originalStart)
+        followingDraft.end = shift.calendar.end(from: followingDraft.start,
+                                                lasting: draft.end.timeIntervalSince(draft.start),
+                                                isAllDay: draft.isAllDay)
+        let following = createEvent(title: draft.title, start: followingDraft.start, end: followingDraft.end,
+                                    isAllDay: draft.isAllDay, in: draft.calendar, createdBy: event.createdBy)
+        if !draft.isAllDay { following.timeZone = event.timeZone }
         apply(followingDraft, to: following)
 
         let sameStore = persistence.store(of: following) == persistence.store(of: event)

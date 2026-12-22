@@ -99,6 +99,12 @@ struct EventEditorView: View {
             || ruleString != initialRule
     }
 
+    /// Manche Regeln („jeden zweiten Montag im Monat“) lassen sich nicht auf einen anderen Tag verschieben.
+    private var canSaveSeries: Bool {
+        guard let event, let originalStart, !changesSeriesStructure else { return true }
+        return model.repository.canMoveSeries(event, occurrence: originalStart, to: start)
+    }
+
     /// Ganztägig und Geburtstage erinnern relativ zum Tag, sonst zum Beginn.
     private var alertIsDayBased: Bool { kind == .birthday || isAllDay }
 
@@ -196,8 +202,10 @@ struct EventEditorView: View {
                 if !changesSeriesStructure {
                     Button("Save for This Event Only") { save(scope: .thisOccurrence) }
                 }
-                Button("Save for Future Events") { save(scope: .thisAndFollowing) }
-                Button("Save for All Events") { save(scope: .allOccurrences) }
+                if canSaveSeries {
+                    Button("Save for Future Events") { save(scope: .thisAndFollowing) }
+                    Button("Save for All Events") { save(scope: .allOccurrences) }
+                }
                 Button("Cancel", role: .cancel) {}
             }
             .onAppear {

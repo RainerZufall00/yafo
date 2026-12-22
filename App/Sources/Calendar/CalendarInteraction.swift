@@ -152,8 +152,10 @@ struct CalendarEditing: ViewModifier {
                                 isPresented: Binding(get: { pendingMove != nil }, set: { if !$0 { pendingMove = nil } }),
                                 titleVisibility: .visible, presenting: pendingMove) { pending in
                 Button("Move This Event Only") { perform(pending, scope: .thisOccurrence) }
-                Button("Move Future Events") { perform(pending, scope: .thisAndFollowing) }
-                Button("Move All Events") { perform(pending, scope: .allOccurrences) }
+                if canMoveSeries(pending) {
+                    Button("Move Future Events") { perform(pending, scope: .thisAndFollowing) }
+                    Button("Move All Events") { perform(pending, scope: .allOccurrences) }
+                }
                 Button("Cancel", role: .cancel) {}
             }
     }
@@ -175,6 +177,11 @@ struct CalendarEditing: ViewModifier {
         } else {
             perform(PendingMove(occurrence: occurrence, day: day), scope: .allOccurrences)
         }
+    }
+
+    private func canMoveSeries(_ pending: PendingMove) -> Bool {
+        model.repository.canMoveSeries(pending.occurrence.event, occurrence: pending.occurrence.originalStart,
+                                       to: pending.day)
     }
 
     private func perform(_ pending: PendingMove, scope: SeriesScope) {
