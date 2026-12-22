@@ -33,6 +33,7 @@ struct EventEditorView: View {
     @State private var birthYearKnown: Bool
     /// Eigene Erinnerung; gilt erst beim Sichern, weil ein neuer Termin noch keine ID hat.
     @State private var alert: AlertSetting = .standard
+    @State private var initialAlert: AlertSetting = .standard
     @State private var alertLoaded = false
 
     @FetchRequest(sortDescriptors: [SortDescriptor(\.createdAt)])
@@ -98,11 +99,11 @@ struct EventEditorView: View {
 
     private var isEditingSeries: Bool { kind == .event && event?.isRecurring == true && originalStart != nil }
 
-    /// Kalender, Teilnehmer, Ganztägig und Wiederholung gelten für die ganze Serie,
+    /// Kalender, Teilnehmer, Ganztägig, Wiederholung und Erinnerung gelten für die ganze Serie,
     /// nicht für ein einzelnes Vorkommen.
     private var changesSeriesStructure: Bool {
         calendar != initialCalendar || participants != initialParticipants || isAllDay != initialAllDay
-            || ruleString != initialRule
+            || ruleString != initialRule || alert != initialAlert
     }
 
     /// Manche Regeln („jeden zweiten Montag im Monat“) lassen sich nicht auf einen anderen Tag verschieben.
@@ -219,6 +220,7 @@ struct EventEditorView: View {
                 // Nur einmal laden: onAppear kommt nach jeder Unterseite (Kalenderauswahl) wieder.
                 if !alertLoaded {
                     alert = model.repository.alertSetting(for: event?.id)
+                    initialAlert = alert
                     alertLoaded = true
                 }
             }
