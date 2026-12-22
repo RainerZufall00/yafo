@@ -140,6 +140,28 @@ import Testing
         #expect(event.calendar == keeper)
     }
 
+    /// Abos und Farbe des zweiten Kalenders gehen beim Zusammenführen nicht verloren.
+    @Test func mergingKeepsSubscriptionsAndColor() throws {
+        let keeper = repository.ensurePersonalCalendar(name: "Ich")
+        repository.setHolidayRegion(.by, for: keeper)
+        repository.addICSSubscription(address: "https://example.com/a.ics", name: nil, to: keeper)
+        let duplicate = repository.insert(EventCalendar.self, into: persistence.privateStore)
+        duplicate.kindRaw = CalendarKind.personal.rawValue
+        repository.setHolidayRegion(.be, for: duplicate)
+        repository.addICSSubscription(address: "https://example.com/a.ics", name: nil, to: duplicate)
+        repository.addICSSubscription(address: "https://example.com/b.ics", name: nil, to: duplicate)
+        repository.setAppearance(of: duplicate, color: "#123456")
+        try repository.save()
+
+        repository.mergeDuplicatePersonalCalendars()
+        try repository.save()
+        #expect(repository.calendars() == [keeper])
+        #expect(repository.icsSubscriptions(of: keeper).compactMap(\.url).sorted()
+                == ["https://example.com/a.ics", "https://example.com/b.ics"])
+        #expect(repository.holidayRegion(of: keeper) == .by && keeper.subscriptions?.count == 3)
+        #expect(repository.color(of: keeper) == "#123456")
+    }
+
     @Test func joiningCanLinkAnExistingChildProfile() throws {
         let family = repository.insert(Family.self, into: persistence.sharedStore)
         let teen = repository.addChildProfile(name: "Tom", to: family)

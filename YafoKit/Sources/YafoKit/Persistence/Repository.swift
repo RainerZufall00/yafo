@@ -131,7 +131,7 @@ public final class Repository {
     }
 
     /// Legen zwei Geräte vor dem ersten Sync je einen eigenen Kalender an, bleibt der älteste;
-    /// die Termine der anderen ziehen dorthin um.
+    /// Termine, Abos und eigene Farbe der anderen ziehen dorthin um.
     public func mergeDuplicatePersonalCalendars() {
         let request = makeRequest(EventCalendar.self)
         request.predicate = NSPredicate(format: "kindRaw == %@ AND family == nil", CalendarKind.personal.rawValue)
@@ -142,6 +142,14 @@ public final class Repository {
             for event in duplicate.events ?? [] {
                 event.calendar = keeper
             }
+            for subscription in duplicate.subscriptions ?? [] {
+                // Feiertage und Schulferien gibt es je Kalender einmal, dieselbe Adresse auch.
+                let isKnown = (keeper.subscriptions ?? []).contains {
+                    $0.kind == subscription.kind && ($0.kind != .ics || $0.sourceKey == subscription.sourceKey)
+                }
+                if !isKnown { subscription.calendar = keeper }
+            }
+            if appearance(for: keeper) == nil { appearance(for: duplicate)?.calendarID = keeper.id?.uuidString }
             context.delete(duplicate)
         }
     }
