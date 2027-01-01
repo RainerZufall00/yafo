@@ -169,6 +169,15 @@ import Testing
         #expect(ShoppingCatalog.category(for: "Klopapier") == .household)
     }
 
+    @Test func storeFollowsTheCategory() {
+        for name in ["Zahnpasta", "Waschmittel", "Klopapier", "Windeln"] {
+            #expect(ShoppingCatalog.category(for: name).store == .drugstore, "\(name)")
+        }
+        for name in ["Milch", "Äpfel", "Katzenfutter", "Flux capacitor"] {
+            #expect(ShoppingCatalog.category(for: name).store == .supermarket, "\(name)")
+        }
+    }
+
     @Test func compoundsUseTheirLastWord() {
         #expect(ShoppingCatalog.article(for: "Vollkornbrot")?.emoji == "🍞")
         #expect(ShoppingCatalog.category(for: "Vollmilch") == .dairy)

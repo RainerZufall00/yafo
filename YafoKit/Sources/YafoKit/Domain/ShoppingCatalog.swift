@@ -66,6 +66,20 @@ nonisolated public enum ShoppingCategory: String, CaseIterable, Sendable {
 
     /// Position im Laden; kleiner = früher.
     public var aisle: Int { Self.allCases.firstIndex(of: self)! }
+
+    /// Laden, in dem man die Abteilung am ehesten kauft.
+    public var store: ShoppingStore {
+        switch self {
+        case .produce, .bakery, .meat, .dairy, .pantry, .breakfast, .snacks, .drinks, .frozen, .pets, .other: .supermarket
+        case .household, .hygiene, .baby: .drugstore
+        }
+    }
+}
+
+/// Läden zum Filtern der Einkaufsliste. Ergibt sich aus der Abteilung und wird nicht gespeichert:
+/// Es bleibt eine Liste, und was es in der Drogerie gibt, zeigt der Supermarkt abgesetzt mit an.
+nonisolated public enum ShoppingStore: String, CaseIterable, Sendable {
+    case supermarket, drugstore
 }
 
 /// Bekannter Artikel mit Piktogramm, Abteilung und Namen (erster Name = Anzeigename).

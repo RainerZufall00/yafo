@@ -111,8 +111,10 @@ Roadmap aus dem Architektur-Dokument:
       nach links für die Einkaufsliste, unten eine kleine Seitenanzeige. „Familie“ ist in beiden ein Knopf
       oben rechts, kein eigener Tab
 - [x] **3. Listen:** Einkaufsliste als Kacheln mit Piktogrammen, sortiert nach Abteilungen in Laufreihenfolge
-      (mitgelieferter Artikelkatalog DE/EN), „Zuletzt gekauft“ und Vorschläge; Todos mit Fälligkeit,
-      Zuständigen und Serien, die beim Abhaken weiterrollen; je Familie und „Nur ich“
+      (mitgelieferter Artikelkatalog DE/EN), „Zuletzt gekauft“ und Vorschläge; Filter „Supermarkt“ und
+      „Drogerie“ (aus der Abteilung abgeleitet, `ShoppingCategory.store`), sobald für beide etwas offen ist –
+      Drogerieartikel stehen beim Supermarkt abgesetzt unten; Todos mit Fälligkeit, Zuständigen und Serien,
+      die beim Abhaken weiterrollen; je Familie und „Nur ich“
 - [x] **4. Erinnerungen und Widgets:** lokale Benachrichtigungen (die nächsten 64, an Teilnehmer bzw.
       Zuständige, Zeit pro Person änderbar oder stumm), Widget „Nächste Termine“ (klein, mittel, groß)
       und „Nächster Termin“ für den Sperrbildschirm; Widgets „Einkaufsliste“ und „Todos“ je Familie oder

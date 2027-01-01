@@ -321,6 +321,16 @@
         }
       }
     },
+    "“%@” is listed under Supermarket": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ steht beim Supermarkt"
+          }
+        }
+      }
+    },
     "1 day before": {
       "localizations": {
         "de": {
@@ -531,12 +541,32 @@
         }
       }
     },
+    "All": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle"
+          }
+        }
+      }
+    },
     "All day": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ganztägig"
+          }
+        }
+      }
+    },
+    "All done here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hier ist alles erledigt"
           }
         }
       }
@@ -587,6 +617,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bereits über „%@“ abonniert. Es erscheint trotzdem nur einmal."
+          }
+        }
+      }
+    },
+    "Also at the Drugstore": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auch in der Drogerie"
           }
         }
       }
@@ -1635,6 +1675,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Getränke"
+          }
+        }
+      }
+    },
+    "Drugstore": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drogerie"
           }
         }
       }
@@ -4263,6 +4313,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sie erscheinen dann nicht mehr als Vorschläge beim Tippen."
+          }
+        }
+      }
+    },
+    "Supermarket": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supermarkt"
           }
         }
       }
