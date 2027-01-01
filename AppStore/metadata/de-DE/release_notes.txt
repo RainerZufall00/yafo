@@ -1,8 +1,2 @@
-- Behoben: „Alle“ und „Künftige verschieben“ wirken jetzt auch bei Serien mit festem Wochentag. Abgesagte Termine bleiben abgesagt.
-- Behoben: Kommentare ziehen mit um, wenn ein Termin in einen anderen Kalender wechselt.
-- Behoben: Ganztägige Serien stehen auch bei der Zeitumstellung nur an einem Tag.
-- Behoben: Der QR-Code beim Einladen gehört immer zum gewählten Kind.
-- Behoben: Das Widget zeigt nach Mitternacht richtig „Heute“ und „Morgen“.
-- Behoben: Beim Einkaufen bleiben Angaben wie „1,5 %“ und „1,5 kg“ zusammen.
-- Verbessert: Lädt ein Kalenderabo nicht, steht das in den Kalendereinstellungen. Fehlerhafte Kalender bringen die App nicht mehr zum Absturz.
-- Geändert: „Alles löschen“ löscht auch die automatischen Backups.
+- Neu: Die Einkaufsliste lässt sich nach „Supermarkt“ und „Drogerie“ filtern. yafo ordnet die Artikel selbst zu; die Auswahl erscheint, sobald für beide etwas auf der Liste steht.
+- Neu: Im Supermarkt stehen Artikel wie Zahnpasta oder Waschmittel unten unter „Auch in der Drogerie“. Einmal abgehakt, sind sie überall erledigt.

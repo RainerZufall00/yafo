@@ -99,17 +99,11 @@ https://rainerzufall00.github.io/yafo/
 https://rainerzufall00.github.io/yafo/datenschutz/
 ```
 
-### Neuerungen in dieser Version (734/4000) – erst ab dem zweiten Update
+### Neuerungen in dieser Version (326/4000) – erst ab dem zweiten Update
 
 ```text
-- Behoben: „Alle“ und „Künftige verschieben“ wirken jetzt auch bei Serien mit festem Wochentag. Abgesagte Termine bleiben abgesagt.
-- Behoben: Kommentare ziehen mit um, wenn ein Termin in einen anderen Kalender wechselt.
-- Behoben: Ganztägige Serien stehen auch bei der Zeitumstellung nur an einem Tag.
-- Behoben: Der QR-Code beim Einladen gehört immer zum gewählten Kind.
-- Behoben: Das Widget zeigt nach Mitternacht richtig „Heute“ und „Morgen“.
-- Behoben: Beim Einkaufen bleiben Angaben wie „1,5 %“ und „1,5 kg“ zusammen.
-- Verbessert: Lädt ein Kalenderabo nicht, steht das in den Kalendereinstellungen. Fehlerhafte Kalender bringen die App nicht mehr zum Absturz.
-- Geändert: „Alles löschen“ löscht auch die automatischen Backups.
+- Neu: Die Einkaufsliste lässt sich nach „Supermarkt“ und „Drogerie“ filtern. yafo ordnet die Artikel selbst zu; die Auswahl erscheint, sobald für beide etwas auf der Liste steht.
+- Neu: Im Supermarkt stehen Artikel wie Zahnpasta oder Waschmittel unten unter „Auch in der Drogerie“. Einmal abgehakt, sind sie überall erledigt.
 ```
 
 ## English (U.S.) (en-US)
@@ -202,17 +196,11 @@ https://rainerzufall00.github.io/yafo/
 https://rainerzufall00.github.io/yafo/privacy/
 ```
 
-### What's New in This Version (685/4000) – only from the second version on
+### What's New in This Version (324/4000) – only from the second version on
 
 ```text
-- Fixed: moving all or future events now also works for series with fixed weekdays. Cancelled events stay cancelled.
-- Fixed: comments move along when an event changes to another calendar.
-- Fixed: all-day series appear on one day only, even when the clocks change.
-- Fixed: the QR code for an invitation always belongs to the selected child.
-- Fixed: after midnight, the widget shows "Today" and "Tomorrow" correctly.
-- Fixed: in Shopping, amounts such as "1.5 %" and "1.5 kg" stay together.
-- Improved: if a calendar subscription fails to load, the calendar settings say so. Faulty calendars no longer crash the app.
-- Changed: "Delete Everything" also deletes the automatic backups.
+- New: filter the shopping list by "Supermarket" and "Drugstore". yafo sorts the items for you; the filter appears once there is something to buy at both.
+- New: at the supermarket, items such as toothpaste or detergent are shown at the bottom under "Also at the Drugstore". Check them off once and they are done everywhere.
 ```
 
 ## App Review Information
